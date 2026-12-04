@@ -89,7 +89,7 @@ describe('Landing page (single-screen hero)', () => {
       expect(preview.textContent).toContain(text);
     }
     expect(preview.textContent).toContain('Run scenario');
-    // No graph, artwork, status chip or emoji in the preview or anywhere else.
+    // No graph, artwork, emoji or "Supplier offline" chip in the preview or anywhere else.
     expect(
       preview.querySelector('svg circle, svg line, canvas, [data-testid="graph-preview"]'),
     ).toBe(null);

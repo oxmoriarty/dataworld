@@ -340,7 +340,7 @@ html[data-theme='light'] {
     radial-gradient(40% 35% at 100% 0%, #c7d9ec66 0%, #c7d9ec00 100%);
 }
 /* Light landing surfaces are white and cool grey, like the reference, not Pearl and cream. */
-html:not([data-theme='dark']) .dw-hero-bg {
+html[data-theme='light'] .dw-hero-bg {
   --color-panel: #ffffff;
   --color-panel-raised: #ffffff;
   --color-bg-subtle: #f4f7fb;
