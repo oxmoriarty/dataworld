@@ -46,6 +46,12 @@ Data World uses none of them. The app also reads each approved name on its own
 `scripts/public-env.repo.test.ts` fails on any read of the whole `import.meta.env` object, so such
 variables could not reach the public scripts even if the guard were bypassed.
 
+Vercel still adds `VITE_VERCEL_OBSERVABILITY_CLIENT_CONFIG` with that setting off. For that reason
+the guard skips `VITE_VERCEL_*` names that Vercel sets in the build environment (it prints which
+ones), unless a name looks like a secret (for example one containing `TOKEN` or `SECRET`). It never
+skips them in `.env*` files, and `npm run scan:dist` still fails if any unapproved `VITE_` name
+appears in the built files.
+
 ## Single-page-app rewrite
 
 The app routes by path (`/login`, `/app/verify`, ...), so a direct visit or a reload must return
