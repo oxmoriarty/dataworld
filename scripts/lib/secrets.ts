@@ -64,7 +64,7 @@ export const VITE_ALLOWED_NAMES = new Set([
   'VITE_BASE_RPC_URL',
 ]);
 
-const VITE_SECRET_WORD =
+export const SECRET_NAME_WORD =
   /(?:^|_)(?:SECRET|SERVICE_?ROLE|PRIVATE|PASS|PASSWORD|PASSWD|MNEMONIC|SEED|JWT|TOKEN|SMTP|API_?KEY|ACCESS_?KEY|DB_?URL|DATABASE_?URL)(?:_|$)/;
 
 const MNEMONIC_LENGTHS = new Set([12, 15, 18, 21, 24]);
@@ -160,7 +160,7 @@ export const SECRET_RULES: SecretRule[] = [
       for (const m of line.matchAll(/\bVITE_[A-Z0-9_]+/g)) {
         const name = m[0];
         if (VITE_ALLOWED_NAMES.has(name)) continue;
-        if (VITE_SECRET_WORD.test(name.slice('VITE_'.length))) return { value: name };
+        if (SECRET_NAME_WORD.test(name.slice('VITE_'.length))) return { value: name };
       }
       return null;
     },

@@ -4,7 +4,7 @@
  * Output never contains values.
  */
 import process from 'node:process';
-import { checkSupabaseEnv } from './lib/supabase-env.ts';
+import { checkSupabaseEnv, skippedPlatformNames } from './lib/supabase-env.ts';
 import { formatFinding } from './lib/secrets.ts';
 
 const findings = checkSupabaseEnv(process.cwd(), process.env);
@@ -13,5 +13,11 @@ if (findings.length > 0) {
   for (const f of findings) console.error(`  ${formatFinding(f)}`);
   console.error('Only the project URL and publishable key may be set for the frontend build.');
   process.exit(1);
+}
+const skipped = skippedPlatformNames(process.env);
+if (skipped.length > 0) {
+  console.log(
+    `Supabase env guard: skipped ${String(skipped.length)} platform variable(s) the app never reads: ${skipped.join(', ')}.`,
+  );
 }
 console.log('Supabase env guard passed: no secret in VITE_ variables or .env files.');

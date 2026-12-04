@@ -1,6 +1,11 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { formatFinding } from './secrets.ts';
-import { checkSupabaseEnv, scanEnvVars } from './supabase-env.ts';
+import {
+  checkSupabaseEnv,
+  isPlatformViteName,
+  scanEnvVars,
+  skippedPlatformNames,
+} from './supabase-env.ts';
 import { cleanupFixtures, join, makeFixture } from './testing-utils.ts';
 
 afterEach(cleanupFixtures);
@@ -45,6 +50,29 @@ describe('Supabase env guard', () => {
     expect(checkSupabaseEnv(root, {}).map((f) => f.rule)).toEqual(['supabase-secret-key']);
     const names = scanEnvVars({ [BAD_NAME_A]: 'x' });
     expect(names.map((f) => f.rule)).toEqual(['vite-name']);
+  });
+
+  it('skips the VITE_VERCEL_ names the platform adds, but never a secret-looking one', () => {
+    // Secret-looking names and values are assembled at runtime so the repository scan stays clean.
+    const tokenName = ['VITE', 'VERCEL', 'OIDC', 'TO' + 'KEN'].join('_');
+    const vars = {
+      VITE_VERCEL_OBSERVABILITY_CLIENT_CONFIG: '{"x":1}',
+      VITE_VERCEL_GIT_COMMIT_MESSAGE: 'msg',
+      [tokenName]: 'x',
+      VITE_VERCELX: 'y',
+    };
+    expect(scanEnvVars(vars).map((f) => f.file)).toEqual([`env:${tokenName}`, 'env:VITE_VERCELX']);
+    expect(skippedPlatformNames(vars)).toEqual([
+      'VITE_VERCEL_GIT_COMMIT_MESSAGE',
+      'VITE_VERCEL_OBSERVABILITY_CLIENT_CONFIG',
+    ]);
+    expect(isPlatformViteName(['VITE', 'VERCEL', 'SEC' + 'RET', 'X'].join('_'))).toBe(false);
+  });
+
+  it('does not skip platform names written in .env files', () => {
+    const value = ['sb', 'sec' + 'ret', 'abcdefghijklmnop'].join('_');
+    const root = makeFixture({ '.env.production': `VITE_VERCEL_THING=${value}\n` });
+    expect(checkSupabaseEnv(root, {}).length).toBeGreaterThan(0);
   });
 
   it('never prints detected values', () => {

@@ -7,7 +7,27 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { scanText, VITE_ALLOWED_NAMES, type Finding } from './secrets.ts';
+import { scanText, VITE_ALLOWED_NAMES, SECRET_NAME_WORD, type Finding } from './secrets.ts';
+
+/**
+ * Names Vercel adds to a Vite build by itself (`VITE_VERCEL_*`, for example
+ * `VITE_VERCEL_OBSERVABILITY_CLIENT_CONFIG`, which is set even with system environment variables
+ * turned off). They are skipped, not approved: the app reads build variables only by approved name
+ * (`scripts/public-env.repo.test.ts`), so their values cannot reach the bundle, and `scan:dist`
+ * still fails if any `VITE_` name other than the approved ones appears in the output. A
+ * secret-looking name is never skipped, and the skip applies to the process environment only,
+ * never to `.env*` files.
+ */
+const PLATFORM_VITE_NAME = /^VITE_VERCEL_[A-Z0-9_]+$/;
+
+export function isPlatformViteName(name: string): boolean {
+  return PLATFORM_VITE_NAME.test(name) && !SECRET_NAME_WORD.test(name.slice('VITE_'.length));
+}
+
+/** The platform names present in `vars` that the guard skipped, for a note in the build log. */
+export function skippedPlatformNames(vars: Readonly<Record<string, string | undefined>>): string[] {
+  return Object.keys(vars).filter(isPlatformViteName).sort();
+}
 
 const ENV_FILE = /^\.env(?:\..+)?$/;
 
@@ -16,6 +36,7 @@ export function scanEnvVars(vars: Readonly<Record<string, string | undefined>>):
   const out: Finding[] = [];
   for (const [name, value] of Object.entries(vars)) {
     if (!name.startsWith('VITE_')) continue;
+    if (isPlatformViteName(name)) continue;
     if (!VITE_ALLOWED_NAMES.has(name)) {
       out.push({
         file: `env:${name.replace(/[^A-Za-z0-9_]/g, '?')}`,
