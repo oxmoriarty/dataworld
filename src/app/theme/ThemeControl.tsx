@@ -24,7 +24,7 @@ export function ThemeControl() {
           <label
             key={value}
             title={label}
-            className="relative inline-flex min-h-8 min-w-8 cursor-pointer items-center justify-center gap-1.5 rounded-[4px] px-2 text-small font-medium text-fg-muted transition-colors duration-fast has-[:checked]:bg-accent-soft has-[:checked]:text-fg hover:text-fg"
+            className="relative inline-flex min-h-8 min-w-8 cursor-pointer items-center justify-center gap-1.5 rounded-[4px] px-2 text-small font-medium text-fg-muted transition-colors duration-fast has-[:checked]:bg-accent-soft has-[:checked]:text-fg hover:text-fg has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus"
           >
             <input
               type="radio"

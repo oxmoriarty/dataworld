@@ -21,7 +21,10 @@ function Choice({
         {...rest}
         id={id}
         type={type}
-        aria-describedby={hint ? hintId : rest['aria-describedby']}
+        aria-describedby={
+          [rest['aria-describedby'], hint ? hintId : undefined].filter(Boolean).join(' ') ||
+          undefined
+        }
         className="mt-1 size-4 shrink-0 accent-accent disabled:cursor-not-allowed disabled:opacity-60"
       />
       <div>
@@ -58,12 +61,15 @@ export function Switch({ label, hint, className, ...rest }: ChoiceProps) {
           id={id}
           type="checkbox"
           role="switch"
-          aria-describedby={hint ? hintId : rest['aria-describedby']}
+          aria-describedby={
+            [rest['aria-describedby'], hint ? hintId : undefined].filter(Boolean).join(' ') ||
+            undefined
+          }
           className="peer absolute inset-0 z-10 m-0 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
         />
         <span
           aria-hidden="true"
-          className="absolute inset-0 rounded-full border border-border-strong bg-bg-subtle transition-colors duration-base peer-checked:bg-accent peer-disabled:opacity-60"
+          className="absolute inset-0 rounded-full border border-border-strong bg-bg-subtle transition-colors duration-base peer-checked:bg-accent peer-disabled:opacity-60 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus"
         />
         <span
           aria-hidden="true"
