@@ -31,8 +31,8 @@ change.
 
 ## U2. Prove the look (review gate)
 
-- [x] U2.1 Landing page: hero with animated graph preview, How it works, Key features, Provenance
-  and trust, call to action, footer; scroll reveal; reduced-motion still frame; landing chunk budget.
+- [x] U2.1 Landing page: single-screen hero per the owner's reference (rebuilt after review:
+  floating drifting cards, mock app window, light-blue buttons); landing chunk budget.
   - Req: UI-5, UI-8 AC2 to AC5.
 - [x] U2.2 Log in page in the new auth layout.
   - Req: UI-6.

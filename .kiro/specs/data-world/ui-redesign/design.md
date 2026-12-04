@@ -157,41 +157,31 @@ accessible names stay the same.
 
 ## 6. Landing page
 
+Single-screen hero (owner decision, December 2026), replicating the composition of the owner's
+reference image with Data World content (requirements UI-5).
+
 ```
-[ logo  Data World ]                                     [ Log in ] [ Create account ]
-
-        Supply-chain disruptions, simulated and provable.          ┌────────────────────┐
-        Import your network, see what a failure would break,       │  animated graph     │
-        and anchor the result so anyone can check it.              │  preview (SVG)      │
-        [ Create account ]  [ Log in ]                             └────────────────────┘
-        Demonstration app · synthetic sample data · Base Sepolia test network
-
-How it works     ① Import → ② Explore → ③ Simulate → ④ Report → ⑤ Anchor   (connector line draws in)
-
-Key features     2 × 3 grid of cards (icon, title, one sentence)
-
-Provenance and trust   short text + small diagram: record → hash → Base Sepolia → anyone verifies
-                       "A check proves the record was not changed. It does not prove the event happened."
-
-Ready to try it?  [ Create account ]  [ Log in ]
-
-footer: privacy notice · GitHub · © Data World
+                                                              ( Log in )  ( Get started )
+   ┌ Impact report ┐                [logo] Data World                 ┌ Scenario saved ┐
+   │ 3 sites        │         Visualize, and interact                  └────────────────┘
+   │ affected.      │               with data                          ┌ 2 alternative  ┐
+   └────────────────┘   Meet DataWorld. Your workspace for visualizing └────────────────┘
+ ⚓ ( Record anchored             and interacting with data          ┌ Disruption map ┐
+     on Base Sepolia )                ( Get started )                 │  ○─●─○         │
+                                                                      └────────────────┘
+            ┌ Data World │ Sample world ▾                  ✓ Synced  ( Run scenario ) ┐
+            │ Dashboard  │                                                            │ ← cut off
 ```
 
-Copy above is illustrative; final copy is reviewed against the main-spec wording rules.
-
-- **Hero background:** a subtle radial glow (`brand-glow`, Ocean into Midnight) over `bg`, and a faint dot grid (Vercel
-  style), both CSS only.
-- **Graph preview:** ~12 nodes and ~16 edges in an inline SVG component. A loop of 6 to 8 s: one
-  node is marked disrupted (red ring, icon), the effect travels along edges (stroke-dashoffset), two
-  or three nodes turn affected (amber dashed ring), one alternative path lights up (blue). Pauses
-  when off-screen (`IntersectionObserver`) and when the tab is hidden. Reduced motion: final state,
-  no animation. `aria-hidden`, with a visually hidden sentence describing it.
-- **Scroll reveal:** sections fade and rise 12 px when 15% visible (`IntersectionObserver`, one
-  shared observer). Content is visible by default; the class that hides it is added only after
-  JavaScript runs, so no-JS and slow devices see everything.
-- **Performance:** the landing route stays a lazy chunk; the preview and reveal code live in it;
-  target under 25 kB gzip for the landing chunk excluding fonts.
+- Background: white centre with soft Ocean Light tints at the edges (light); Noir with Midnight
+  and Ocean glows (dark). Landing cards and the mock window use white and cool grey in the light
+  theme (scoped token overrides on the hero), not Pearl.
+- Headline size `clamp(2.125rem, min(6.25vw, 9.4vh), 5rem)`, from 1024 px
+  `clamp(2.125rem, min(5vw, 8vh), 4.5rem)`, so it stays clear of the cards.
+- Cards: CSS keyframe drift (translate and about 1 degree of rotation) with a per-card duration and
+  negative delay; `data-drift="paused"` while the tab is hidden; no animation under reduced motion.
+- 768 to 1023 px: the cards under the headline are hidden, one card stays on each side; below
+  768 px all cards are hidden.
 
 ## 7. Auth pages
 

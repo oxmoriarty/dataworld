@@ -98,27 +98,30 @@ Requirement ids here are prefixed `UI-` so they never clash with `R-` ids.
 
 **User story:** As a visitor, I want to understand quickly what Data World does and how to start.
 
-- AC1: Sections, in order: hero, How it works, Key features, Provenance and trust, call to action,
-  footer. Nothing else.
-- AC2: Hero: product name and placeholder logo, a one-line value statement, one supporting
-  sentence, primary action "Create account", secondary action "Log in", and a product preview.
-- AC3: The product preview is an animated, synthetic supply-network graph (a disruption spreading
-  through a few nodes), drawn with SVG and CSS, using no application data and no network request. It
-  is decorative (`aria-hidden`) with a text equivalent, and static under reduced motion.
-- AC4: How it works shows five steps: Import, Explore, Simulate, Report, Anchor, each with an icon,
-  a short title and one sentence.
-- AC5: Key features: at most six, each a short title and one sentence.
-- AC6: Provenance and trust explains, in plain words and without overclaiming (main-spec wording
-  rules R-8.7, R-10.2): what a record is, that its hash is anchored on Base Sepolia, that anyone with
-  a bundle can check it, and that a check proves the record was not changed, not that the event
-  happened. It links to the privacy notice.
-- AC7: The call to action repeats "Create account" and "Log in".
-- AC8: The page stays public, contains no application data, and imports nothing from the protected
-  area (existing boundary rule). It must not slow the protected app: landing-only code and assets
-  load only on the landing route.
-- AC9: The copy says Data World is a demonstration with synthetic sample data and uses a test
-  network (main spec R-1.3, R-19.7). No customer logos, testimonials, pricing or claims that cannot
-  be checked.
+Owner decision (December 2026): the landing page replicates the composition of an owner-supplied
+reference hero (single screen) with Data World content. It replaces the earlier multi-section
+design; How it works, Key features, Provenance and trust, the closing call to action and the
+footer are discarded.
+
+- AC1: One screen only (full viewport height, nothing to scroll), no site header bar and no footer.
+- AC2: Top right: "Log in" (outline pill, to `/login`) and "Get started" (filled pill, to `/register`).
+- AC3: Centred: logo mark and "Data World", the headline exactly "Visualize, and interact with
+  data" (two lines), the subtitle exactly "Meet DataWorld. Your workspace for visualizing and
+  interacting with data", and one "Get started" pill (to `/register`).
+- AC4: Buttons are light blue (Ocean Light `#8DB1D6` with a Midnight label) in both themes.
+- AC5: Decorative floating cards with synthetic content (an impact report, "Scenario saved: Port
+  closure", "2 alternative routes found", "Record anchored on Base Sepolia", a disruption map) and
+  a mock app window rising from the bottom edge. Its top bar shows a "Sample world" tab, a "Synced"
+  chip and a "Run scenario" pill (in place of the reference's avatars and Invite button); its
+  content area is plain. No graph animation, no emoji and no "Supplier offline" chip.
+- AC6: Each card drifts continuously around its own position, each with its own duration and
+  delay, as long as the page is shown; no scroll-linked motion; paused when the tab is hidden;
+  static under reduced motion.
+- AC7: Only the three links are focusable; decorative elements are hidden from assistive
+  technology; contrast meets AA in both themes.
+- AC8: The page stays public, contains no application data, and imports nothing from the
+  protected area. Landing-only code loads only on the landing route.
+- AC9: No claims that cannot be checked (no "AI-powered", no "Verified").
 
 ### UI-6 Authentication pages
 
