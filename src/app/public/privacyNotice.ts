@@ -71,6 +71,11 @@ export const NOTICE_SECTIONS: readonly NoticeSection[] = [
         source: '3.5.1',
       },
       {
+        id: 'device-theme',
+        text: 'Your theme choice (dark, light or system) is stored on this device only. It is not tied to your account.',
+        source: 'ui-redesign 3',
+      },
+      {
         id: 'device-copy',
         text: 'Data World keeps a copy of your worlds on this device, in an IndexedDB database for your user, and syncs it with Supabase. Each sync downloads all of your worlds, scenarios, layouts and provenance records, including the salts of provenance records, whether or not you have opened them on this device. The copy also holds changes that are waiting to be sent and imports that are in progress.',
         source: '5.1, 5.8, 16.1',

@@ -23,3 +23,19 @@ Spec: `.kiro/specs/data-world/ui-redesign/` (requirements UI-1, UI-2, UI-9; desi
   pages render with them offline. The budget is 150,000 bytes (UI-2 AC2). `vite.config.ts` fails
   the build above it, and `npm run check:chunks` checks the finished `dist/` (budget code in
   `scripts/lib/budgets.ts`).
+
+## Theme (UI-1 AC3)
+
+- `<html data-theme="dark|light">` switches the colour tokens in `src/index.css`.
+- The choice (`dark`, `light`, `system`) is stored in `localStorage` under `dw-theme`, on this device
+  only. It is not tied to the account and is not cleared by sign-out or "Clear local data". The
+  privacy notice says so (`device-theme`).
+- `initTheme()` (`src/app/theme/theme.ts`) runs at the top of both entry modules (`src/main.tsx`,
+  `src/testing/e2e/main.tsx`) before React mounts. No inline script is needed, so the CSP is
+  unchanged. `index.html` ships `data-theme="dark"` and the stylesheet paints the matching
+  background, so the first frame is dark; a light-theme visitor may see that one frame on a cold load
+  (accepted in design 3).
+- With no stored value the theme is Dark. System follows `prefers-color-scheme` live, and a change in
+  another tab is picked up through the `storage` event.
+- The control (`src/app/theme/ThemeControl.tsx`) is one radio group in the header, which every page
+  (public and signed in) shows.

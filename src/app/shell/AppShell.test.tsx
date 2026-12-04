@@ -51,18 +51,21 @@ describe('AppShell', () => {
     expect(screen.getByRole('link', { name: 'Log in' })).toBeTruthy();
   });
 
-  it('has a logical keyboard focus order: skip link, brand, controls, navigation', async () => {
+  it('has a logical keyboard focus order: skip link, brand, controls, theme, navigation', async () => {
     const user = userEvent.setup();
     renderShell('app');
     const order: string[] = [];
-    for (let i = 0; i < 3 + appNav.length; i += 1) {
+    for (let i = 0; i < 4 + appNav.length; i += 1) {
       await user.tab();
-      order.push((document.activeElement as HTMLElement).textContent.trim());
+      const active = document.activeElement as HTMLInputElement;
+      order.push((active.labels?.[0] ?? active).textContent.trim());
     }
     expect(order).toEqual([
       'Skip to main content',
       'Data World',
       'World: none selected',
+      // The theme control is one radio group, so it is one stop (the checked option, Dark).
+      'Dark',
       ...appNav.map((item) => item.label),
     ]);
   });

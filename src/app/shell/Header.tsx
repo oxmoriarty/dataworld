@@ -3,6 +3,7 @@ import { WorldSwitcher } from '../worlds/WorldSwitcher';
 import { Link } from '../router/Link';
 import { useLocation } from '../router/history';
 import { LogoutControls } from '../auth/LogoutControls';
+import { ThemeControl } from '../theme/ThemeControl';
 import { appNav } from './nav';
 import { CloudNotices } from './CloudNotices';
 import { SessionBanner } from './SessionBanner';
@@ -51,6 +52,7 @@ export function Header({ variant }: { variant: ShellVariant }) {
             <WalletChip chipClass={chipClass} />
           </div>
         )}
+        <ThemeControl />
       </div>
       <nav
         aria-label={variant === 'app' ? 'Application' : 'Account'}

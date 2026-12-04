@@ -6,12 +6,14 @@
  */
 import { createAppSession } from '../../app/auth/appSession';
 import { mountApp } from '../../app/bootstrap';
+import { initTheme } from '../../app/theme/theme';
 import { installE2eCsv } from './csvHook';
 import { installE2eAuth } from './e2eAuth';
 import { installE2eCloud } from './e2eCloud';
 import { installE2eExplorer } from './explorerFixtureHook';
 import { installE2eGraph } from './graphBenchHook';
 
+initTheme();
 const { auth, hook } = installE2eAuth(window);
 const session = createAppSession(auth);
 hook.attach(session.controller, session.store, session.logout, session.localData);
