@@ -132,7 +132,8 @@ in [docs/ci.md](docs/ci.md). The offline shell is described in
 The app is a static build. Vercel settings, headers and environment variables are in
 [docs/vercel.md](docs/vercel.md). Deploying the anchoring contract is in
 [docs/contract-deployment.md](docs/contract-deployment.md). The contract is deployed on Base Sepolia
-(see above); the app itself has not been deployed yet.
+(see above). The app is deployed on Vercel. Setting up Supabase, authentication, the migrations and
+email delivery is one ordered checklist in [docs/owner-setup-guide.md](docs/owner-setup-guide.md).
 
 ## Architecture overview
 
