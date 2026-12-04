@@ -5,10 +5,12 @@ import { normalizeEmail, validateEmail } from '../auth/validation';
 import { navigate, useLocation } from '../router/history';
 import { Link } from '../router/Link';
 import { useConnectionGate } from '../connectivityOnly';
-import { buttonClass, FormField } from './FormField';
+import { Button } from '../ui/Button';
+import { Field, Input } from '../ui/Field';
+import { AuthLayout } from './AuthLayout';
 
-type Field = 'email' | 'password';
-type Errors = Partial<Record<Field, string>>;
+type FieldName = 'email' | 'password';
+type Errors = Partial<Record<FieldName, string>>;
 
 /**
  * Email and password login (R-13.3). Every credential failure shows one message, so the screen
@@ -72,90 +74,99 @@ export default function LoginView() {
 
   const errorCount = Object.keys(errors).length;
   return (
-    <section aria-labelledby="view-title" className="max-w-prose space-y-4">
-      <h1 id="view-title" className="text-2xl font-semibold">
-        Log in
-      </h1>
-      {expired ? (
-        <div role="alert" className="space-y-1 rounded-md border-2 border-fg p-4">
-          <h2 className="text-lg font-semibold">Your session has expired</h2>
-          <p>
-            You were signed out for your security. The application stays locked until you log in
-            again. Data on this device is kept.
-          </p>
-        </div>
-      ) : null}
-      {verified ? (
-        <p role="status" className="font-medium">
-          Email verified. Log in to continue.
-        </p>
-      ) : null}
-      <div role="alert" className="min-h-0">
-        {errorCount > 0 ? (
-          <p className="font-medium">
-            {errorCount === 1
-              ? '1 field needs attention.'
-              : `${String(errorCount)} fields need attention.`}
+    <AuthLayout>
+      <section aria-labelledby="view-title" className="space-y-4">
+        <h1 id="view-title" className="text-h2 font-semibold text-fg">
+          Log in
+        </h1>
+        {expired ? (
+          <div role="alert" className="space-y-1 rounded-panel border-2 border-warning p-4">
+            <h2 className="text-h3 font-semibold">Your session has expired</h2>
+            <p>
+              You were signed out for your security. The application stays locked until you log in
+              again. Data on this device is kept.
+            </p>
+          </div>
+        ) : null}
+        {verified ? (
+          <p role="status" className="font-medium">
+            Email verified. Log in to continue.
           </p>
         ) : null}
-        {failure ? <p className="font-medium">{failure}</p> : null}
-      </div>
-      <form
-        noValidate
-        onSubmit={(event) => void submit(event)}
-        aria-busy={pending}
-        className="space-y-4"
-      >
-        <FormField
-          label="Email address"
-          name="email"
-          type="email"
-          autoComplete="email"
-          value={email}
-          onChange={(event) => {
-            setEmail(event.target.value);
-          }}
-          error={errors.email}
-          inputRef={emailRef}
-          disabled={pending}
-          required
-        />
-        <FormField
-          label="Password"
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          value={password}
-          onChange={(event) => {
-            setPassword(event.target.value);
-          }}
-          error={errors.password}
-          inputRef={passwordRef}
-          disabled={pending}
-          required
-        />
-        <button
-          type="submit"
-          className={buttonClass}
-          disabled={pending || gate.blocked}
+        <div role="alert" className="min-h-0">
+          {errorCount > 0 ? (
+            <p className="font-medium">
+              {errorCount === 1
+                ? '1 field needs attention.'
+                : `${String(errorCount)} fields need attention.`}
+            </p>
+          ) : null}
+          {failure ? <p className="font-medium">{failure}</p> : null}
+        </div>
+        <form
+          noValidate
+          onSubmit={(event) => void submit(event)}
           aria-busy={pending}
-          {...gate.describedBy}
+          className="space-y-4"
         >
-          {pending ? 'Logging in' : 'Log in'}
-        </button>
-        {gate.note}
-      </form>
-      <p className="text-sm">
-        <Link to="/forgot-password" className="font-medium text-accent underline">
-          Forgot your password?
-        </Link>
-      </p>
-      <p className="text-sm">
-        No account yet?{' '}
-        <Link to="/register" className="font-medium text-accent underline">
-          Create an account
-        </Link>
-      </p>
-    </section>
+          <Field label="Email address" error={errors.email}>
+            {(control) => (
+              <Input
+                {...control}
+                name="email"
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(event) => {
+                  setEmail(event.target.value);
+                }}
+                ref={emailRef}
+                disabled={pending}
+                required
+              />
+            )}
+          </Field>
+          <Field label="Password" error={errors.password}>
+            {(control) => (
+              <Input
+                {...control}
+                name="password"
+                type="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(event) => {
+                  setPassword(event.target.value);
+                }}
+                ref={passwordRef}
+                disabled={pending}
+                required
+              />
+            )}
+          </Field>
+          <Button
+            type="submit"
+            variant="primary"
+            loading={pending}
+            disabled={pending || gate.blocked}
+            className="w-full"
+            {...gate.describedBy}
+          >
+            {pending ? 'Logging in' : 'Log in'}
+          </Button>
+          {gate.note}
+        </form>
+        <p className="text-small">
+          <Link to="/forgot-password" className="font-medium text-link underline">
+            Forgot your password?
+          </Link>
+        </p>
+        <p className="text-small">
+          No account yet?{' '}
+          <Link to="/register" className="font-medium text-link underline">
+            Create an account
+          </Link>
+        </p>
+      </section>
+    </AuthLayout>
   );
 }

@@ -13,7 +13,7 @@ import { denyProtectedGuard, resolveRoute, type RouteDef, type RouteGuard } from
 import { NotFound } from './NotFound';
 
 /** Public pages that draw edge to edge. Their view lays out its own container. */
-const BLEED_PATHS: ReadonlySet<string> = new Set(['/']);
+const BLEED_PATHS: ReadonlySet<string> = new Set(['/', '/login']);
 
 type Views = ReadonlyMap<RouteDef, LazyExoticComponent<ComponentType>>;
 
