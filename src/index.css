@@ -330,13 +330,23 @@ html[data-theme='light'] {
  * right. Dark uses Midnight and Ocean glows over Noir.
  */
 .dw-hero-bg {
+  /* A clean white centre (not Pearl): pale Ocean over Pearl reads as a muddy green. */
+  background-color: #ffffff;
   background-image:
-    radial-gradient(55% 50% at 50% 42%, #fffef5d9 0%, #fffef500 100%),
-    radial-gradient(48% 50% at 0% 100%, #8db1d66b 0%, #8db1d600 100%),
-    radial-gradient(42% 60% at 100% 55%, #8db1d659 0%, #8db1d600 100%),
-    radial-gradient(40% 40% at 100% 0%, #8db1d62e 0%, #8db1d600 100%);
+    radial-gradient(50% 45% at 50% 40%, #ffffff 0%, #ffffff00 100%),
+    radial-gradient(55% 55% at 0% 100%, #8db1d680 0%, #8db1d600 100%),
+    radial-gradient(45% 65% at 100% 60%, #8db1d673 0%, #8db1d600 100%),
+    radial-gradient(60% 40% at 50% 100%, #c7d9ec99 0%, #c7d9ec00 100%),
+    radial-gradient(40% 35% at 100% 0%, #c7d9ec66 0%, #c7d9ec00 100%);
+}
+/* Light landing surfaces are white and cool grey, like the reference, not Pearl and cream. */
+html:not([data-theme='dark']) .dw-hero-bg {
+  --color-panel: #ffffff;
+  --color-panel-raised: #ffffff;
+  --color-bg-subtle: #f4f7fb;
 }
 html[data-theme='dark'] .dw-hero-bg {
+  background-color: var(--color-bg);
   background-image:
     radial-gradient(55% 50% at 50% 42%, #0a162899 0%, #0a162800 100%),
     radial-gradient(48% 50% at 0% 100%, #122c4fcc 0%, #122c4f00 100%),

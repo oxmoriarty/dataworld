@@ -54,7 +54,7 @@ export default function LandingView() {
           <img src={LOGO_MARK_URL} alt="" width={22} height={22} className="size-[22px]" />
           Data World
         </div>
-        <h1 className="mt-[5.5vh] max-w-[11em] text-[clamp(2.125rem,min(6.25vw,9.4vh),5rem)] font-semibold leading-[1.05] tracking-[-0.03em] text-fg">
+        <h1 className="mt-[5.5vh] max-w-[11em] text-[clamp(2.125rem,min(6.25vw,9.4vh),5rem)] lg:text-[clamp(2.125rem,min(5vw,8vh),4.5rem)] font-semibold leading-[1.05] tracking-[-0.03em] text-fg">
           Visualize, and interact with data
         </h1>
         <p className="mt-[2.2vh] max-w-[26em] text-[clamp(1rem,1.86vw,1.5rem)] leading-[1.4] text-fg-muted">
