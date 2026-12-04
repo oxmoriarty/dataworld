@@ -9,6 +9,7 @@ import {
   type SupabaseConfigError,
   type SupabaseConfigOptions,
 } from './supabaseConfig';
+import { readSupabaseEnv } from './supabaseEnv';
 
 export type SupabaseClient = SdkClient;
 
@@ -28,7 +29,7 @@ let shared: SupabaseClient | undefined;
 
 /** Returns the single shared client, creating it on first use. Failures are not cached. */
 export function getSupabaseClient(
-  env: Env = import.meta.env,
+  env: Env = readSupabaseEnv(),
   options: SupabaseConfigOptions = { production: import.meta.env.PROD },
 ): Result<SupabaseClient, SupabaseConfigError> {
   if (shared) return ok(shared);

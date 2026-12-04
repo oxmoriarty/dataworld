@@ -1,3 +1,4 @@
+import { readSupabaseEnv } from '../../adapters/cloud/supabaseEnv';
 import type { CloudBackend } from '../../services/cloud/CloudBackend';
 
 /**
@@ -22,7 +23,7 @@ interface BuildModule {
  * out of the entry chunk (R-13.2, scripts/boundaries.repo.test.ts).
  */
 export async function loadAppCloud(
-  env: Readonly<Record<string, unknown>> = import.meta.env,
+  env: Readonly<Record<string, unknown>> = readSupabaseEnv(),
   load: () => Promise<BuildModule> = () => import('./buildAppCloud'),
 ): Promise<AppCloudStartup> {
   let module: BuildModule;
