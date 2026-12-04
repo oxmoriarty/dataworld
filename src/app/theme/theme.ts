@@ -36,6 +36,14 @@ function storageOf(win: Window): Storage | null {
   }
 }
 
+function readStored(win: Window): string | null {
+  try {
+    return storageOf(win)?.getItem(THEME_STORAGE_KEY) ?? null;
+  } catch {
+    return null;
+  }
+}
+
 function systemPrefersLight(win: Window): boolean {
   return typeof win.matchMedia === 'function' && win.matchMedia(LIGHT_QUERY).matches;
 }
@@ -82,13 +90,7 @@ export function setThemeChoice(next: ThemeChoice, win: Window = window): void {
  * the choice is System) and with other tabs. Returns a function that removes the listeners.
  */
 export function initTheme(win: Window = window): () => void {
-  let stored: string | null = null;
-  try {
-    stored = storageOf(win)?.getItem(THEME_STORAGE_KEY) ?? null;
-  } catch {
-    stored = null;
-  }
-  current = parseThemeChoice(stored);
+  current = parseThemeChoice(readStored(win));
   apply(win);
   notify();
 
@@ -98,13 +100,7 @@ export function initTheme(win: Window = window): () => void {
   };
   const onStorage = (event: StorageEvent): void => {
     if (event.key !== THEME_STORAGE_KEY && event.key !== null) return;
-    let value: string | null = null;
-    try {
-      value = storageOf(win)?.getItem(THEME_STORAGE_KEY) ?? null;
-    } catch {
-      value = null;
-    }
-    current = parseThemeChoice(value);
+    current = parseThemeChoice(readStored(win));
     apply(win);
     notify();
   };

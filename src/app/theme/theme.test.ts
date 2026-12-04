@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   DEFAULT_THEME_CHOICE,
   getThemeChoice,
@@ -18,14 +18,14 @@ interface FakeMedia {
 
 function installMatchMedia(matches: boolean): FakeMedia {
   const media: FakeMedia = { matches, listeners: new Set() };
-  window.matchMedia = ((): MediaQueryList =>
+  window.matchMedia = (): MediaQueryList =>
     ({
       get matches() {
         return media.matches;
       },
       addEventListener: (_type: string, l: () => void) => media.listeners.add(l),
       removeEventListener: (_type: string, l: () => void) => media.listeners.delete(l),
-    }) as unknown as MediaQueryList) as typeof window.matchMedia;
+    }) as unknown as MediaQueryList;
   return media;
 }
 
@@ -135,14 +135,13 @@ describe('theme choice', () => {
   it('still switches when storage refuses writes', () => {
     installMatchMedia(false);
     stop = initTheme();
-    const original = Storage.prototype.setItem;
-    Storage.prototype.setItem = () => {
+    const spy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('quota');
-    };
+    });
     try {
       setThemeChoice('light');
     } finally {
-      Storage.prototype.setItem = original;
+      spy.mockRestore();
     }
     expect(attr()).toBe('light');
   });
