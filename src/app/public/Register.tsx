@@ -11,12 +11,14 @@ import {
 } from '../auth/validation';
 import { Link } from '../router/Link';
 import { useConnectionGate } from '../connectivityOnly';
-import { buttonClass, FormField } from './FormField';
+import { Button, buttonClasses } from '../ui/Button';
+import { Field, Input } from '../ui/Field';
+import { AuthLayout } from './AuthLayout';
 
 const RESEND_COOLDOWN_MS = 60_000;
 
-type Field = 'fullName' | 'email' | 'password' | 'confirmation';
-type Errors = Partial<Record<Field, string>>;
+type FieldName = 'fullName' | 'email' | 'password' | 'confirmation';
+type Errors = Partial<Record<FieldName, string>>;
 
 /** Registration (R-13.1). No wallet UI or request: the wallet is independent of the account. */
 export default function RegisterView() {
@@ -41,7 +43,7 @@ export default function RegisterView() {
     event.preventDefault();
     if (busy.current) return;
     const found: Errors = {};
-    const checks: [Field, string | null][] = [
+    const checks: [FieldName, string | null][] = [
       ['fullName', validateFullName(fullName)],
       ['email', validateEmail(email)],
       ['password', validatePassword(password)],
@@ -90,136 +92,171 @@ export default function RegisterView() {
 
   if (sentTo !== null) {
     return (
-      <section aria-labelledby="view-title" className="max-w-prose space-y-4">
-        <h1 id="view-title" ref={outcomeHeading} tabIndex={-1} className="text-2xl font-semibold">
-          Check your email
-        </h1>
-        <p role="status">
-          We asked for a verification code to be sent to {sentTo}. Email can take a few minutes and
-          may land in your spam folder. If you already have an account with this address, log in
-          instead.
-        </p>
-        <p>
-          <Link to="/verify-email" className="font-medium text-accent underline">
+      <AuthLayout>
+        <section aria-labelledby="view-title" className="dw-enter space-y-5 text-center">
+          <div className="flex justify-center">
+            <span className="inline-flex max-w-full items-center truncate rounded-full border border-border bg-bg-subtle px-3 py-1 text-small font-medium text-fg">
+              {sentTo}
+            </span>
+          </div>
+          <div className="space-y-2">
+            <h1
+              id="view-title"
+              ref={outcomeHeading}
+              tabIndex={-1}
+              className="text-h2 font-semibold text-fg outline-none"
+            >
+              Check your email
+            </h1>
+            <p role="status" className="text-small text-fg-muted">
+              We asked for a verification code to be sent to {sentTo}. Email can take a few minutes
+              and may land in your spam folder. If you already have an account with this address, log
+              in instead.
+            </p>
+          </div>
+          <Link to="/verify-email" className={buttonClasses('primary', 'md', 'w-full')}>
             Enter your verification code
           </Link>
-        </p>
-      </section>
+          <p className="text-small text-fg-muted">
+            <Link to="/login" className="font-medium text-link hover:underline">
+              Log in instead
+            </Link>
+          </p>
+        </section>
+      </AuthLayout>
     );
   }
 
   const errorCount = Object.keys(errors).length;
   return (
-    <section aria-labelledby="view-title" className="max-w-prose space-y-4">
-      <h1 id="view-title" className="text-2xl font-semibold">
-        Create an account
-      </h1>
-      <p className="text-fg-muted">
-        Your email address and password are used to sign in. We send a verification code to the
-        address you enter.
-      </p>
-      <p>
-        Before you register, read what Data World stores, who can read it and how to delete it in
-        the{' '}
-        <Link
-          to="/privacy"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="font-medium text-accent underline"
-        >
-          privacy notice (opens in a new tab)
-        </Link>
-        .
-      </p>
-      <div role="alert" className="min-h-0">
-        {errorCount > 0 ? (
-          <p className="font-medium">
-            {errorCount === 1
-              ? '1 field needs attention.'
-              : `${String(errorCount)} fields need attention.`}
+    <AuthLayout>
+      <section aria-labelledby="view-title" className="space-y-5">
+        <div className="space-y-1 text-center">
+          <h1 id="view-title" className="text-h2 font-semibold text-fg">
+            Create an account
+          </h1>
+          <p className="text-small text-fg-muted">
+            Read the{' '}
+            <Link
+              to="/privacy"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-link hover:underline"
+            >
+              privacy notice (opens in a new tab)
+            </Link>
+            .
           </p>
-        ) : null}
-        {failure ? <p className="font-medium">{failure}</p> : null}
-      </div>
-      <form
-        noValidate
-        onSubmit={(event) => void submit(event)}
-        aria-busy={pending}
-        className="space-y-4"
-      >
-        <FormField
-          label="Full name"
-          name="fullName"
-          autoComplete="name"
-          value={fullName}
-          onChange={(event) => {
-            setFullName(event.target.value);
-          }}
-          error={errors.fullName}
-          inputRef={fullNameRef}
-          disabled={pending}
-          required
-        />
-        <FormField
-          label="Email address"
-          name="email"
-          type="email"
-          autoComplete="email"
-          value={email}
-          onChange={(event) => {
-            setEmail(event.target.value);
-          }}
-          error={errors.email}
-          inputRef={emailRef}
-          disabled={pending}
-          required
-        />
-        <FormField
-          label="Password"
-          name="password"
-          type="password"
-          autoComplete="new-password"
-          hint="8 to 72 characters."
-          value={password}
-          onChange={(event) => {
-            setPassword(event.target.value);
-          }}
-          error={errors.password}
-          inputRef={passwordRef}
-          disabled={pending}
-          required
-        />
-        <FormField
-          label="Confirm password"
-          name="confirmation"
-          type="password"
-          autoComplete="new-password"
-          value={confirmation}
-          onChange={(event) => {
-            setConfirmation(event.target.value);
-          }}
-          error={errors.confirmation}
-          inputRef={confirmationRef}
-          disabled={pending}
-          required
-        />
-        <button
-          type="submit"
-          className={buttonClass}
-          disabled={pending || gate.blocked}
+        </div>
+
+        <div role="alert" className="min-h-0 space-y-1">
+          {errorCount > 0 ? (
+            <p className="rounded-control bg-danger/10 px-3 py-2 text-small font-medium text-danger">
+              {errorCount === 1
+                ? '1 field needs attention.'
+                : `${String(errorCount)} fields need attention.`}
+            </p>
+          ) : null}
+          {failure ? (
+            <p className="rounded-control bg-danger/10 px-3 py-2 text-small font-medium text-danger">
+              {failure}
+            </p>
+          ) : null}
+        </div>
+
+        <form
+          noValidate
+          onSubmit={(event) => void submit(event)}
           aria-busy={pending}
-          {...gate.describedBy}
+          className="space-y-4"
         >
-          {pending ? 'Creating account' : 'Create account'}
-        </button>
-        {gate.note}
-      </form>
-      <p className="text-sm">
-        Already have an account?{' '}
-        <Link to="/login" className="font-medium text-accent underline">
-          Log in
-        </Link>
-      </p>
-    </section>
+          <Field label="Full name" error={errors.fullName}>
+            {(control) => (
+              <Input
+                {...control}
+                name="fullName"
+                autoComplete="name"
+                value={fullName}
+                onChange={(event) => {
+                  setFullName(event.target.value);
+                }}
+                ref={fullNameRef}
+                disabled={pending}
+                required
+              />
+            )}
+          </Field>
+          <Field label="Email address" error={errors.email}>
+            {(control) => (
+              <Input
+                {...control}
+                name="email"
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(event) => {
+                  setEmail(event.target.value);
+                }}
+                ref={emailRef}
+                disabled={pending}
+                required
+              />
+            )}
+          </Field>
+          <Field label="Password" hint="8 to 72 characters." error={errors.password}>
+            {(control) => (
+              <Input
+                {...control}
+                name="password"
+                type="password"
+                autoComplete="new-password"
+                value={password}
+                onChange={(event) => {
+                  setPassword(event.target.value);
+                }}
+                ref={passwordRef}
+                disabled={pending}
+                required
+              />
+            )}
+          </Field>
+          <Field label="Confirm password" error={errors.confirmation}>
+            {(control) => (
+              <Input
+                {...control}
+                name="confirmation"
+                type="password"
+                autoComplete="new-password"
+                value={confirmation}
+                onChange={(event) => {
+                  setConfirmation(event.target.value);
+                }}
+                ref={confirmationRef}
+                disabled={pending}
+                required
+              />
+            )}
+          </Field>
+          <Button
+            type="submit"
+            variant="primary"
+            loading={pending}
+            disabled={pending || gate.blocked}
+            className="w-full"
+            {...gate.describedBy}
+          >
+            {pending ? 'Creating account' : 'Create account'}
+          </Button>
+          {gate.note}
+        </form>
+
+        <p className="text-center text-small text-fg-muted">
+          Already have an account?{' '}
+          <Link to="/login" className="font-medium text-link hover:underline">
+            Log in
+          </Link>
+        </p>
+      </section>
+    </AuthLayout>
   );
 }

@@ -1,10 +1,13 @@
+import { ArrowLeft } from 'lucide-react';
 import { useRef, useState, type SyntheticEvent } from 'react';
 import { useAuthService } from '../auth/AuthServiceContext';
 import { normalizeEmail, validateEmail } from '../auth/validation';
 import { Link } from '../router/Link';
 import { authFailure } from '../../services/auth';
 import { useConnectionGate } from '../connectivityOnly';
-import { buttonClass, FormField } from './FormField';
+import { Button } from '../ui/Button';
+import { Field, Input } from '../ui/Field';
+import { AuthLayout } from './AuthLayout';
 
 /** Shown for every accepted request, so it never says whether the address has an account. */
 export const RESET_REQUESTED_MESSAGE = 'If an account exists, you will receive an email';
@@ -55,53 +58,85 @@ export default function ForgotPasswordView() {
   };
 
   return (
-    <section aria-labelledby="view-title" className="max-w-prose space-y-4">
-      <h1 id="view-title" className="text-2xl font-semibold">
-        Forgot your password
-      </h1>
-      <p>
-        Tell us the address you registered with and we will send a link to choose a new password.
-      </p>
-      <div role="alert">{failure ? <p className="font-medium">{failure}</p> : null}</div>
-      <div role="status">
-        {requested ? <p className="font-medium">{RESET_REQUESTED_MESSAGE}.</p> : null}
-      </div>
-      <form
-        noValidate
-        onSubmit={(event) => void submit(event)}
-        aria-busy={pending}
-        className="space-y-4"
-      >
-        <FormField
-          label="Email address"
-          name="email"
-          type="email"
-          autoComplete="email"
-          value={email}
-          onChange={(event) => {
-            setEmail(event.target.value);
-          }}
-          error={error}
-          inputRef={emailRef}
-          disabled={pending}
-          required
-        />
-        <button
-          type="submit"
-          className={buttonClass}
-          disabled={pending || gate.blocked}
-          aria-busy={pending}
-          {...gate.describedBy}
+    <AuthLayout
+      headerLeft={
+        <Link
+          to="/login"
+          aria-label="Back"
+          className="inline-flex size-8 items-center justify-center rounded-full text-fg-muted transition-colors duration-fast hover:bg-accent-soft hover:text-fg"
         >
-          {pending ? 'Sending' : 'Send reset email'}
-        </button>
-        {gate.note}
-      </form>
-      <p className="text-sm">
-        <Link to="/login" className="font-medium text-accent underline">
-          Back to log in
+          <ArrowLeft size={16} />
         </Link>
-      </p>
-    </section>
+      }
+    >
+      <section aria-labelledby="view-title" className="space-y-5">
+        <div className="space-y-1 text-center">
+          <h1 id="view-title" className="text-h2 font-semibold text-fg">
+            Forgot your password
+          </h1>
+          <p className="text-small text-fg-muted">
+            Tell us the address you registered with and we will send a link to choose a new
+            password.
+          </p>
+        </div>
+
+        <div role="alert" className="min-h-0">
+          {failure ? (
+            <p className="rounded-control bg-danger/10 px-3 py-2 text-center text-small font-medium text-danger">
+              {failure}
+            </p>
+          ) : null}
+        </div>
+        <div role="status" className="min-h-0">
+          {requested ? (
+            <p className="rounded-control bg-accent-soft px-3 py-2 text-center text-small font-medium text-fg">
+              {RESET_REQUESTED_MESSAGE}.
+            </p>
+          ) : null}
+        </div>
+
+        <form
+          noValidate
+          onSubmit={(event) => void submit(event)}
+          aria-busy={pending}
+          className="space-y-4"
+        >
+          <Field label="Email address" error={error}>
+            {(control) => (
+              <Input
+                {...control}
+                name="email"
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(event) => {
+                  setEmail(event.target.value);
+                }}
+                ref={emailRef}
+                disabled={pending}
+                required
+              />
+            )}
+          </Field>
+          <Button
+            type="submit"
+            variant="primary"
+            loading={pending}
+            disabled={pending || gate.blocked}
+            className="w-full"
+            {...gate.describedBy}
+          >
+            {pending ? 'Sending' : 'Send reset email'}
+          </Button>
+          {gate.note}
+        </form>
+
+        <p className="text-center text-small text-fg-muted">
+          <Link to="/login" className="font-medium text-link hover:underline">
+            Back to log in
+          </Link>
+        </p>
+      </section>
+    </AuthLayout>
   );
 }

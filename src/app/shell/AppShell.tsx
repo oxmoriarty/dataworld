@@ -58,7 +58,7 @@ export function AppShell({ variant, routeKey, layout = 'page', children }: AppSh
         tabIndex={-1}
         className={
           layout === 'bleed'
-            ? 'w-full flex-1 outline-none'
+            ? 'flex w-full flex-1 flex-col outline-none'
             : 'mx-auto w-full max-w-6xl flex-1 px-4 py-8 outline-none'
         }
       >

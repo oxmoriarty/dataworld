@@ -78,16 +78,16 @@ export default function ImportView() {
     [localData, userId],
   );
   return (
-    <section aria-labelledby="view-title" className="space-y-6">
-      <div className="space-y-2">
-        <h1 id="view-title" className="text-2xl font-semibold">
+    <section aria-labelledby="view-title" className="dw-enter space-y-6">
+      <header className="space-y-1">
+        <h1 id="view-title" className="text-h1 font-semibold tracking-tight text-fg">
           Import
         </h1>
-        <p className="max-w-prose text-fg-muted">
+        <p className="max-w-prose text-body text-fg-muted">
           Import a world from CSV files. Choose the files, check the column mapping and the preview,
           then confirm.
         </p>
-      </div>
+      </header>
       <SampleLoader
         key={`sample-${stores.userId}`}
         repository={stores.repositories.worlds}

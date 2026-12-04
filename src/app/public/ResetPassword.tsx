@@ -6,10 +6,12 @@ import { useLocation } from '../router/history';
 import { Link } from '../router/Link';
 import { createSessionStore, useOptionalSessionStore, useStoreSelector } from '../../state';
 import { useConnectionGate } from '../connectivityOnly';
-import { buttonClass, FormField } from './FormField';
+import { Button, buttonClasses } from '../ui/Button';
+import { Field, Input } from '../ui/Field';
+import { AuthLayout } from './AuthLayout';
 
-type Field = 'password' | 'confirmation';
-type Errors = Partial<Record<Field, string>>;
+type FieldName = 'password' | 'confirmation';
+type Errors = Partial<Record<FieldName, string>>;
 
 /** Used outside a session provider: never in recovery, so the form stays hidden. */
 const NO_SESSION = createSessionStore();
@@ -88,112 +90,131 @@ export default function ResetPasswordView() {
 
   if (done) {
     return (
-      <section aria-labelledby="view-title" className="max-w-prose space-y-4">
-        <h1 id="view-title" className="text-2xl font-semibold">
-          Reset your password
-        </h1>
-        <h2 className="text-lg font-semibold">Password changed</h2>
-        <p role="status">Your password has been changed. Other devices have been signed out.</p>
-      </section>
+      <AuthLayout>
+        <section aria-labelledby="view-title" className="dw-enter space-y-4 text-center">
+          <h1 id="view-title" className="text-h2 font-semibold text-fg">
+            Reset your password
+          </h1>
+          <h2 className="text-body font-semibold text-success">Password changed</h2>
+          <p role="status" className="text-small text-fg-muted">
+            Your password has been changed. Other devices have been signed out.
+          </p>
+        </section>
+      </AuthLayout>
     );
   }
 
   if (linkError || !recovery) {
     return (
-      <section aria-labelledby="view-title" className="max-w-prose space-y-4">
-        <h1 id="view-title" className="text-2xl font-semibold">
-          Reset your password
-        </h1>
-        <h2 className="text-lg font-semibold">This link is no longer valid</h2>
-        <p role="alert">
-          The reset link has expired, was already used or is not valid. Links can stop working when
-          an email scanner opens them first.
-        </p>
-        <p>
-          <Link to="/forgot-password" className="font-medium text-accent underline">
-            Request a new email
-          </Link>
-        </p>
-        <p>
-          <Link to="/login" className="font-medium text-accent underline">
-            Log in
-          </Link>
-        </p>
-      </section>
+      <AuthLayout>
+        <section aria-labelledby="view-title" className="space-y-4 text-center">
+          <h1 id="view-title" className="text-h2 font-semibold text-fg">
+            Reset your password
+          </h1>
+          <h2 className="text-body font-semibold text-danger">This link is no longer valid</h2>
+          <p role="alert" className="text-small text-fg-muted">
+            The reset link has expired, was already used or is not valid. Links can stop working
+            when an email scanner opens them first.
+          </p>
+          <div className="space-y-2 pt-1">
+            <Link to="/forgot-password" className={buttonClasses('primary', 'md', 'w-full')}>
+              Request a new email
+            </Link>
+            <p className="text-small text-fg-muted">
+              <Link to="/login" className="font-medium text-link hover:underline">
+                Log in
+              </Link>
+            </p>
+          </div>
+        </section>
+      </AuthLayout>
     );
   }
 
   const errorCount = Object.keys(errors).length;
   return (
-    <section aria-labelledby="view-title" className="max-w-prose space-y-4">
-      <h1 id="view-title" className="text-2xl font-semibold">
-        Reset your password
-      </h1>
-      <h2 className="text-lg font-semibold">Choose a new password</h2>
-      <div role="alert">
-        {errorCount > 0 ? (
-          <p className="font-medium">
-            {errorCount === 1
-              ? '1 field needs attention.'
-              : `${String(errorCount)} fields need attention.`}
-          </p>
-        ) : null}
-        {failure ? (
-          <>
-            <p className="font-medium">{failure}</p>
-            <p className="text-sm">
-              <Link to="/forgot-password" className="font-medium text-accent underline">
-                Request a new email
-              </Link>
+    <AuthLayout>
+      <section aria-labelledby="view-title" className="space-y-5">
+        <div className="space-y-1 text-center">
+          <h1 id="view-title" className="text-h2 font-semibold text-fg">
+            Reset your password
+          </h1>
+          <h2 className="text-small font-normal text-fg-muted">Choose a new password</h2>
+        </div>
+
+        <div role="alert" className="min-h-0 space-y-2">
+          {errorCount > 0 ? (
+            <p className="rounded-control bg-danger/10 px-3 py-2 text-small font-medium text-danger">
+              {errorCount === 1
+                ? '1 field needs attention.'
+                : `${String(errorCount)} fields need attention.`}
             </p>
-          </>
-        ) : null}
-      </div>
-      <form
-        noValidate
-        onSubmit={(event) => void submit(event)}
-        aria-busy={pending}
-        className="space-y-4"
-      >
-        <FormField
-          label="New password"
-          name="password"
-          type="password"
-          autoComplete="new-password"
-          value={password}
-          onChange={(event) => {
-            setPassword(event.target.value);
-          }}
-          error={errors.password}
-          inputRef={passwordRef}
-          disabled={pending}
-          required
-        />
-        <FormField
-          label="Repeat the new password"
-          name="confirmation"
-          type="password"
-          autoComplete="new-password"
-          value={confirmation}
-          onChange={(event) => {
-            setConfirmation(event.target.value);
-          }}
-          error={errors.confirmation}
-          inputRef={confirmationRef}
-          disabled={pending}
-          required
-        />
-        <button
-          type="submit"
-          className={buttonClass}
-          disabled={pending || gate.blocked}
+          ) : null}
+          {failure ? (
+            <div className="space-y-1 rounded-control bg-danger/10 px-3 py-2 text-center text-small">
+              <p className="font-medium text-danger">{failure}</p>
+              <p>
+                <Link to="/forgot-password" className="font-medium text-link hover:underline">
+                  Request a new email
+                </Link>
+              </p>
+            </div>
+          ) : null}
+        </div>
+
+        <form
+          noValidate
+          onSubmit={(event) => void submit(event)}
           aria-busy={pending}
-          {...gate.describedBy}
+          className="space-y-4"
         >
-          {pending ? 'Saving' : 'Change password'}
-        </button>
-        {gate.note}
-      </form>
-    </section>
+          <Field label="New password" error={errors.password}>
+            {(control) => (
+              <Input
+                {...control}
+                name="password"
+                type="password"
+                autoComplete="new-password"
+                value={password}
+                onChange={(event) => {
+                  setPassword(event.target.value);
+                }}
+                ref={passwordRef}
+                disabled={pending}
+                required
+              />
+            )}
+          </Field>
+          <Field label="Repeat the new password" error={errors.confirmation}>
+            {(control) => (
+              <Input
+                {...control}
+                name="confirmation"
+                type="password"
+                autoComplete="new-password"
+                value={confirmation}
+                onChange={(event) => {
+                  setConfirmation(event.target.value);
+                }}
+                ref={confirmationRef}
+                disabled={pending}
+                required
+              />
+            )}
+          </Field>
+          <Button
+            type="submit"
+            variant="primary"
+            loading={pending}
+            disabled={pending || gate.blocked}
+            className="w-full"
+            {...gate.describedBy}
+          >
+            {pending ? 'Saving' : 'Change password'}
+          </Button>
+          {gate.note}
+        </form>
+      </section>
+    </AuthLayout>
   );
 }

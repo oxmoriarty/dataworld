@@ -15,10 +15,12 @@ import { DataAndStoragePanel } from './DataAndStorage';
 import { Link } from '../router/Link';
 import { useConnectionGate } from '../connectivityOnly';
 import { WalletPanel } from '../wallet/WalletPanel';
-import { buttonClass, FormField } from '../public/FormField';
+import { Button } from '../ui/Button';
+import { Field, Input } from '../ui/Field';
 import type { AuthProfile } from '../../services/auth';
 
-const PANEL = 'space-y-2 rounded-md border border-border p-4';
+const PANEL =
+  'dw-card-hover space-y-3 rounded-panel border border-border bg-panel p-5 shadow-panel';
 
 function NameForm({ profile, onSaved }: { profile: AuthProfile; onSaved: (name: string) => void }) {
   const auth = useAuthService();
@@ -65,27 +67,31 @@ function NameForm({ profile, onSaved }: { profile: AuthProfile; onSaved: (name: 
       aria-busy={pending}
       className="space-y-3"
     >
-      <FormField
-        label="Full name"
-        name="fullName"
-        autoComplete="name"
-        value={fullName}
-        onChange={(event) => {
-          setFullName(event.target.value);
-        }}
-        error={error}
-        inputRef={ref}
-        disabled={pending}
-        required
-      />
-      <button
+      <Field label="Full name" error={error}>
+        {(control) => (
+          <Input
+            {...control}
+            name="fullName"
+            autoComplete="name"
+            value={fullName}
+            onChange={(event) => {
+              setFullName(event.target.value);
+            }}
+            ref={ref}
+            disabled={pending}
+            required
+          />
+        )}
+      </Field>
+      <Button
         type="submit"
-        className={buttonClass}
+        variant="primary"
+        loading={pending}
         disabled={pending || gate.blocked}
         {...gate.describedBy}
       >
         {pending ? 'Saving' : 'Save name'}
-      </button>
+      </Button>
       {gate.note}
       <div role="status">{saved ? <p className="font-medium">Name saved.</p> : null}</div>
       <div role="alert">{failure ? <p className="font-medium">{failure}</p> : null}</div>
@@ -146,42 +152,49 @@ function PasswordForm() {
       aria-busy={pending}
       className="space-y-3"
     >
-      <FormField
-        label="New password"
-        name="newPassword"
-        type="password"
-        autoComplete="new-password"
-        value={password}
-        onChange={(event) => {
-          setPassword(event.target.value);
-        }}
-        error={errors.password}
-        inputRef={passwordRef}
-        disabled={pending}
-        required
-      />
-      <FormField
-        label="Repeat the new password"
-        name="confirmation"
-        type="password"
-        autoComplete="new-password"
-        value={confirmation}
-        onChange={(event) => {
-          setConfirmation(event.target.value);
-        }}
-        error={errors.confirmation}
-        inputRef={confirmationRef}
-        disabled={pending}
-        required
-      />
-      <button
+      <Field label="New password" error={errors.password}>
+        {(control) => (
+          <Input
+            {...control}
+            name="newPassword"
+            type="password"
+            autoComplete="new-password"
+            value={password}
+            onChange={(event) => {
+              setPassword(event.target.value);
+            }}
+            ref={passwordRef}
+            disabled={pending}
+            required
+          />
+        )}
+      </Field>
+      <Field label="Repeat the new password" error={errors.confirmation}>
+        {(control) => (
+          <Input
+            {...control}
+            name="confirmation"
+            type="password"
+            autoComplete="new-password"
+            value={confirmation}
+            onChange={(event) => {
+              setConfirmation(event.target.value);
+            }}
+            ref={confirmationRef}
+            disabled={pending}
+            required
+          />
+        )}
+      </Field>
+      <Button
         type="submit"
-        className={buttonClass}
+        variant="primary"
+        loading={pending}
         disabled={pending || gate.blocked}
         {...gate.describedBy}
       >
         {pending ? 'Saving' : 'Change password'}
-      </button>
+      </Button>
       {gate.note}
       <div role="status">{saved ? <p className="font-medium">Password changed.</p> : null}</div>
       <div role="alert">{failure ? <p className="font-medium">{failure}</p> : null}</div>
@@ -208,8 +221,8 @@ export default function AccountView() {
   }, [auth]);
 
   return (
-    <section aria-labelledby="view-title" className="max-w-prose space-y-6">
-      <h1 id="view-title" className="text-2xl font-semibold">
+    <section aria-labelledby="view-title" className="dw-enter max-w-3xl space-y-6">
+      <h1 id="view-title" className="text-h1 font-semibold tracking-tight text-fg">
         Account
       </h1>
 

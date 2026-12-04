@@ -22,17 +22,17 @@ const publicNav = [
 ];
 
 const linkClass =
-  'rounded-md px-3 py-2 text-sm font-medium text-fg-muted hover:bg-accent-soft hover:text-fg aria-[current=page]:bg-accent-soft aria-[current=page]:text-fg';
+  'rounded-full px-3.5 py-1.5 text-small font-medium text-fg-muted transition-colors duration-fast hover:bg-accent-soft hover:text-fg aria-[current=page]:bg-accent-soft aria-[current=page]:text-fg';
 
 const chipClass =
-  'inline-flex min-h-9 items-center gap-2 rounded-md border border-border-strong px-3 text-sm text-fg-muted';
+  'inline-flex min-h-8 items-center gap-2 rounded-full border border-border bg-panel px-3 text-small text-fg-muted transition-colors duration-fast hover:border-border-strong hover:text-fg';
 
 export function Header({ variant }: { variant: ShellVariant }) {
   const { pathname } = useLocation();
   const [syncOpen, setSyncOpen] = useState(false);
   const items = variant === 'app' ? appNav : publicNav;
   return (
-    <header className="border-b border-border bg-bg-subtle text-fg print:hidden">
+    <header className="sticky top-0 z-20 border-b border-border bg-bg-subtle/90 text-fg backdrop-blur-md print:hidden">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
         <Link to={variant === 'app' ? '/app' : '/'} className="mr-auto rounded-md">
           <Logo size="sm" />

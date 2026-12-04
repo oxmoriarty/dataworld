@@ -112,29 +112,31 @@ export default function ProvenanceView() {
   const newestFirst = [...events].sort((a, b) => b.createdAt - a.createdAt);
   useScrollToLinkedRecord(loadState === 'ready', events.length);
   return (
-    <section aria-labelledby="view-title" className="space-y-4">
-      <h1 id="view-title" className="text-2xl font-semibold">
-        Provenance
-      </h1>
-      <p className="max-w-prose text-fg-muted">
-        Records of what you declared about your data. They are created and saved here without a
-        wallet. {STORAGE_NOTE[stores.provenanceStorage]}
-      </p>
+    <section aria-labelledby="view-title" className="dw-enter space-y-5">
+      <header className="space-y-1">
+        <h1 id="view-title" className="text-h1 font-semibold tracking-tight text-fg">
+          Provenance
+        </h1>
+        <p className="max-w-prose text-body text-fg-muted">
+          Records of what you declared about your data. They are created and saved here without a
+          wallet. {STORAGE_NOTE[stores.provenanceStorage]}
+        </p>
+      </header>
       {selected.status === 'empty' ? (
-        <div className="space-y-2" data-testid="no-world">
-          <p>No world selected. Load the sample or import CSV files to create a record.</p>
-          <Link to="/app/import" className="underline">
+        <div className="rounded-panel border border-border bg-panel p-5 shadow-panel space-y-3" data-testid="no-world">
+          <p className="text-body text-fg-muted">
+            No world selected. Load the sample or import CSV files to create a record.
+          </p>
+          <Link to="/app/import" className="inline-block text-small font-medium text-link hover:underline">
             Go to Import
           </Link>
         </div>
       ) : (
         <>
-          <div className="space-y-2" data-testid="selected-world">
-            <h2 className="text-lg font-semibold">{selected.item.summary.name}</h2>
-            <p className="flex flex-wrap items-center gap-2">
-              <LocationBadge location={selected.item.location} />
-              {selected.item.summary.isSynthetic && <SyntheticLabel />}
-            </p>
+          <div className="rounded-panel border border-border bg-panel p-4 shadow-panel flex flex-wrap items-center gap-2.5" data-testid="selected-world">
+            <h2 className="text-h3 font-semibold text-fg">{selected.item.summary.name}</h2>
+            <LocationBadge location={selected.item.location} />
+            {selected.item.summary.isSynthetic && <SyntheticLabel />}
           </div>
           {selected.status === 'error' ? (
             <WorldLoadError notOnDevice={selected.notOnDevice} />

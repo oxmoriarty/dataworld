@@ -40,51 +40,53 @@ export default function ExplorerView() {
   }, [stores]);
   useScenarioResetShortcut(run !== null, reset);
   return (
-    <section aria-labelledby="view-title" className="space-y-4">
-      <h1 id="view-title" ref={headingRef} tabIndex={-1} className="text-2xl font-semibold">
+    <section aria-labelledby="view-title" className="dw-enter space-y-5">
+      <h1 id="view-title" ref={headingRef} tabIndex={-1} className="text-h1 font-semibold tracking-tight text-fg outline-none">
         Explorer
       </h1>
       <p role="status" aria-live="polite" className="sr-only" data-testid="announcement">
         {announcement}
       </p>
       {selected.status === 'empty' ? (
-        <div className="space-y-2" data-testid="no-world">
-          <p>No world selected. Load the sample or import CSV files to create one.</p>
-          <Link to="/app/import" className="underline">
+        <div className="rounded-panel border border-border bg-panel p-5 shadow-panel space-y-3" data-testid="no-world">
+          <p className="text-body text-fg-muted">
+            No world selected. Load the sample or import CSV files to create one.
+          </p>
+          <Link to="/app/import" className="inline-block text-small font-medium text-link hover:underline">
             Go to Import
           </Link>
         </div>
       ) : (
         <>
-          <div className="space-y-2" data-testid="selected-world">
-            <h2 className="text-lg font-semibold">{selected.item.summary.name}</h2>
-            <p className="flex flex-wrap items-center gap-2">
+          <div className="rounded-panel border border-border bg-panel p-4 shadow-panel space-y-2" data-testid="selected-world">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h2 className="text-h3 font-semibold text-fg">{selected.item.summary.name}</h2>
               <LocationBadge location={selected.item.location} />
               {selected.item.summary.isSynthetic && <SyntheticLabel />}
-            </p>
+            </div>
             {selected.status === 'ready' ? (
-              <p>
+              <p className="text-small text-fg-muted tabular-nums">
                 {selected.world.entities.length} entities, {selected.world.relationships.length}{' '}
                 relationships
               </p>
             ) : selected.status === 'error' ? (
               <WorldLoadError notOnDevice={selected.notOnDevice} />
             ) : (
-              <p role="status">Loading world</p>
+              <p role="status" className="text-small text-fg-muted">Loading world</p>
             )}
           </div>
           {selected.status === 'ready' && run && (
-            <p data-testid="scenario-strip" data-scenario-controls className="text-sm">
+            <p data-testid="scenario-strip" data-scenario-controls className="rounded-panel border border-border bg-bg-subtle px-4 py-3 text-small text-fg-muted">
               Scenario shown: {run.result.propagation.disrupted.length} disrupted,{' '}
               {run.result.propagation.affected.length} affected,{' '}
               {run.result.diff.affectedRelationshipCount} relationships affected.{' '}
-              <Link to="/app/scenarios" className="underline">
+              <Link to="/app/scenarios" className="font-medium text-link hover:underline">
                 Open Scenario Lab
               </Link>{' '}
               to change it, or reset it here.{' '}
               <button
                 type="button"
-                className="inline-flex min-h-9 items-center rounded-md border border-border bg-surface px-3 text-sm"
+                className="inline-flex min-h-8 items-center rounded-control border border-border-strong bg-panel px-3 text-small font-medium text-fg transition-colors duration-fast hover:bg-accent-soft"
                 aria-keyshortcuts="Alt+Shift+R"
                 onClick={reset}
               >

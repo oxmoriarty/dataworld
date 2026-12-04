@@ -13,7 +13,13 @@ import { denyProtectedGuard, resolveRoute, type RouteDef, type RouteGuard } from
 import { NotFound } from './NotFound';
 
 /** Public pages that draw edge to edge. Their view lays out its own container. */
-const BLEED_PATHS: ReadonlySet<string> = new Set(['/login']);
+const BLEED_PATHS: ReadonlySet<string> = new Set([
+  '/login',
+  '/register',
+  '/verify-email',
+  '/forgot-password',
+  '/reset-password',
+]);
 /** Public pages that are one full-height screen with no header or footer. */
 const HERO_PATHS: ReadonlySet<string> = new Set(['/']);
 

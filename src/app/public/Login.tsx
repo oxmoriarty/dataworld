@@ -75,33 +75,43 @@ export default function LoginView() {
   const errorCount = Object.keys(errors).length;
   return (
     <AuthLayout>
-      <section aria-labelledby="view-title" className="space-y-4">
-        <h1 id="view-title" className="text-h2 font-semibold text-fg">
-          Log in
-        </h1>
+      <section aria-labelledby="view-title" className="space-y-5">
+        <div className="space-y-1 text-center">
+          <h1 id="view-title" className="text-h2 font-semibold text-fg">
+            Log in
+          </h1>
+          <p className="text-small text-fg-muted">Sign in to your Data World account.</p>
+        </div>
         {expired ? (
-          <div role="alert" className="space-y-1 rounded-panel border-2 border-warning p-4">
-            <h2 className="text-h3 font-semibold">Your session has expired</h2>
-            <p>
+          <div role="alert" className="space-y-1 rounded-panel border border-warning bg-warning/10 p-4">
+            <h2 className="text-body font-semibold text-warning">Your session has expired</h2>
+            <p className="text-small text-fg-muted">
               You were signed out for your security. The application stays locked until you log in
               again. Data on this device is kept.
             </p>
           </div>
         ) : null}
         {verified ? (
-          <p role="status" className="font-medium">
+          <p
+            role="status"
+            className="rounded-control bg-success/15 px-3 py-2 text-center text-small font-medium text-success"
+          >
             Email verified. Log in to continue.
           </p>
         ) : null}
-        <div role="alert" className="min-h-0">
+        <div role="alert" className="min-h-0 space-y-1">
           {errorCount > 0 ? (
-            <p className="font-medium">
+            <p className="rounded-control bg-danger/10 px-3 py-2 text-small font-medium text-danger">
               {errorCount === 1
                 ? '1 field needs attention.'
                 : `${String(errorCount)} fields need attention.`}
             </p>
           ) : null}
-          {failure ? <p className="font-medium">{failure}</p> : null}
+          {failure ? (
+            <p className="rounded-control bg-danger/10 px-3 py-2 text-small font-medium text-danger">
+              {failure}
+            </p>
+          ) : null}
         </div>
         <form
           noValidate
@@ -155,17 +165,19 @@ export default function LoginView() {
           </Button>
           {gate.note}
         </form>
-        <p className="text-small">
-          <Link to="/forgot-password" className="font-medium text-link underline">
-            Forgot your password?
-          </Link>
-        </p>
-        <p className="text-small">
-          No account yet?{' '}
-          <Link to="/register" className="font-medium text-link underline">
-            Create an account
-          </Link>
-        </p>
+        <div className="space-y-2 text-center text-small text-fg-muted">
+          <p>
+            <Link to="/forgot-password" className="font-medium text-link hover:underline">
+              Forgot your password?
+            </Link>
+          </p>
+          <p>
+            No account yet?{' '}
+            <Link to="/register" className="font-medium text-link hover:underline">
+              Create an account
+            </Link>
+          </p>
+        </div>
       </section>
     </AuthLayout>
   );

@@ -196,18 +196,20 @@ export function VerifierPanel({ unavailableReason, online, verify }: VerifierPan
     (online ? null : 'You are offline. On-chain verification needs a connection.');
 
   return (
-    <section aria-labelledby="view-title" className="space-y-4">
-      <h1 id="view-title" className="text-2xl font-semibold">
-        Verify
-      </h1>
-      <p className="max-w-prose text-fg-muted">
-        Import a verification bundle to check that its event record was anchored on Base Sepolia.
-        The check reads only the public blockchain. It does not need the owner&apos;s records or a
-        wallet, and it sends nothing to Data World&apos;s database.
-      </p>
+    <section aria-labelledby="view-title" className="dw-enter max-w-3xl space-y-5">
+      <header className="space-y-1">
+        <h1 id="view-title" className="text-h1 font-semibold tracking-tight text-fg">
+          Verify
+        </h1>
+        <p className="max-w-prose text-body text-fg-muted">
+          Import a verification bundle to check that its event record was anchored on Base Sepolia.
+          The check reads only the public blockchain. It does not need the owner&apos;s records or a
+          wallet, and it sends nothing to Data World&apos;s database.
+        </p>
+      </header>
 
-      <div className="space-y-2">
-        <label htmlFor="bundle-file" className="block font-medium">
+      <div className="rounded-panel border border-border bg-panel p-5 shadow-panel space-y-2">
+        <label htmlFor="bundle-file" className="block text-body font-medium text-fg">
           Verification bundle file
         </label>
         <input
@@ -215,9 +217,9 @@ export function VerifierPanel({ unavailableReason, online, verify }: VerifierPan
           type="file"
           accept="application/json,.json"
           onChange={(e) => void onFile(e)}
-          className="block"
+          className="block text-small text-fg-muted file:mr-3 file:rounded-control file:border file:border-border-strong file:bg-bg-subtle file:px-3 file:py-1.5 file:text-small file:font-medium file:text-fg hover:file:bg-accent-soft"
         />
-        <p className="text-sm text-fg-muted">A .json file of at most 1 MB.</p>
+        <p className="text-small text-fg-muted">A .json file of at most 1 MB.</p>
       </div>
 
       {loaded.status === 'invalid' ? (

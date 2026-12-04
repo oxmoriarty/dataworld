@@ -6,32 +6,49 @@ import { NOTICE_INTRO, NOTICE_SECTIONS } from './privacyNotice';
 
 export default function PrivacyView() {
   return (
-    <article aria-labelledby="view-title" className="max-w-prose space-y-6">
-      <h1 id="view-title" className="text-2xl font-semibold">
-        Privacy notice
-      </h1>
-      <p>{NOTICE_INTRO}</p>
-      <nav aria-label="Sections of this notice">
-        <ul className="list-disc space-y-1 pl-5">
-          {NOTICE_SECTIONS.map((section) => (
-            <li key={section.id}>
-              <a href={`#${section.id}`} className="font-medium text-accent underline">
-                {section.heading}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      {NOTICE_SECTIONS.map((section) => (
-        <section key={section.id} aria-labelledby={section.id} className="space-y-2">
-          <h2 id={section.id} className="text-lg font-semibold">
-            {section.heading}
-          </h2>
-          {section.statements.map((statement) => (
-            <p key={statement.id}>{statement.text}</p>
-          ))}
-        </section>
-      ))}
+    <article aria-labelledby="view-title" className="dw-enter mx-auto max-w-3xl space-y-6">
+      <header className="space-y-2">
+        <h1 id="view-title" className="text-h1 font-semibold tracking-tight text-fg">
+          Privacy notice
+        </h1>
+        <p className="text-body text-fg-muted">{NOTICE_INTRO}</p>
+      </header>
+
+      <div className="rounded-panel border border-border bg-bg-subtle/60 p-5 shadow-panel">
+        <nav aria-label="Sections of this notice">
+          <ul className="grid gap-1.5 sm:grid-cols-2">
+            {NOTICE_SECTIONS.map((section) => (
+              <li key={section.id}>
+                <a
+                  href={`#${section.id}`}
+                  className="inline-block rounded-control px-2 py-1 text-small font-medium text-link transition-colors duration-fast hover:bg-accent-soft hover:underline"
+                >
+                  {section.heading}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+
+      <div className="space-y-4">
+        {NOTICE_SECTIONS.map((section) => (
+          <section
+            key={section.id}
+            aria-labelledby={section.id}
+            className="rounded-panel border border-border bg-panel p-5 shadow-panel space-y-2.5"
+          >
+            <h2 id={section.id} className="text-h3 font-semibold text-fg">
+              {section.heading}
+            </h2>
+            {section.statements.map((statement) => (
+              <p key={statement.id} className="text-body text-fg-muted">
+                {statement.text}
+              </p>
+            ))}
+          </section>
+        ))}
+      </div>
     </article>
   );
 }
