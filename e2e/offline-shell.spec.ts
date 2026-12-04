@@ -35,7 +35,7 @@ test('Test 1: the public shell reloads offline', async ({ page, context }) => {
   await context.setOffline(true);
   await page.reload();
   await expect(
-    page.getByRole('heading', { level: 1, name: 'See what a supply-chain failure would reach' }),
+    page.getByRole('heading', { level: 1, name: 'Visualize, and interact with data' }),
   ).toBeVisible();
   // Nothing from the page reached the server, so it really came from the worker cache.
   expect(appRequestsSince(start)).toEqual([]);

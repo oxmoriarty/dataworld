@@ -101,6 +101,21 @@ describe('AppShell', () => {
   });
 });
 
+describe('AppShell hero layout', () => {
+  it('is a bare main landmark with no header, footer, skip link or navigation', () => {
+    const { container } = render(
+      <AppShell variant="public" layout="hero">
+        <h1>Page title</h1>
+      </AppShell>,
+    );
+    expect(screen.getByRole('main')).toBeTruthy();
+    expect(screen.queryByRole('banner')).toBeNull();
+    expect(screen.queryByRole('contentinfo')).toBeNull();
+    expect(screen.queryByRole('navigation')).toBeNull();
+    expect(container.querySelector('a, button')).toBeNull();
+  });
+});
+
 describe('AppShell session banner and logout controls', () => {
   function renderWith(state: SessionState) {
     return render(

@@ -17,7 +17,7 @@ test.afterAll(async () => {
  * axe cannot see this, so it is checked in a real browser.
  */
 test('the theme control shows a visible focus ring when reached by keyboard', async ({ page }) => {
-  await page.goto(`${site.origin}/`);
+  await page.goto(`${site.origin}/login`);
   const checked = page.locator('fieldset:has(legend:text("Theme")) input:checked').first();
   await checked.focus();
   await page.keyboard.press('ArrowRight');

@@ -16,7 +16,7 @@ const allow: RouteGuard = () => ({ allow: true });
 afterEach(cleanup);
 
 const expected: Record<string, string> = {
-  '/': 'See what a supply-chain failure would reach',
+  '/': 'Visualize, and interact with data',
   '/register': 'Create an account',
   '/verify-email': 'Verify your email',
   '/login': 'Log in',

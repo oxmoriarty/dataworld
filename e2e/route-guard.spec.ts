@@ -125,7 +125,7 @@ test.describe('anonymous visitors', () => {
   test('public pages stay public', async ({ page }) => {
     await start(page, 'unauthenticated');
     for (const [route, heading] of [
-      ['/', 'See what a supply-chain failure would reach'],
+      ['/', 'Visualize, and interact with data'],
       ['/privacy', 'Privacy notice'],
       ['/login', 'Log in'],
       ['/register', 'Create an account'],
@@ -216,7 +216,7 @@ test.describe('signed-in visitors on public auth pages', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Privacy notice' })).toBeVisible();
     await page.goto(`${site.origin}/`);
     await expect(
-      page.getByRole('heading', { level: 1, name: 'See what a supply-chain failure would reach' }),
+      page.getByRole('heading', { level: 1, name: 'Visualize, and interact with data' }),
     ).toBeVisible();
   });
 

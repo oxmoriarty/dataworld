@@ -169,6 +169,22 @@ describe.each(THEMES)('%s theme contrast (WCAG 2.2 AA)', (theme) => {
     text('accent-fg', bg, 4.5);
   });
 
+  it.each(['btn', 'btn-hover'])('the landing button label is 4.5:1 on %s', (bg) => {
+    text('btn-fg', bg, 4.5);
+  });
+
+  it('the landing speech bubble (Pearl on Ocean Deep) is at least 4.5:1', () => {
+    expect(contrast(solid(theme, 'pearl'), solid(theme, 'ocean-deep'))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('text on the landing cards is readable on the card and inset colours', () => {
+    for (const surface of ['panel', 'panel-raised']) {
+      text('fg', surface, 4.5);
+      text('fg-muted', surface, 4.5);
+      text('link', surface, 4.5);
+    }
+  });
+
   it.each(['bg', 'panel'])('selected rows (accent-soft over %s) keep text readable', (under) => {
     const soft = over(rgba(value(theme, 'accent-soft')), solid(theme, under));
     expect(contrast(solid(theme, 'fg'), soft), 'fg').toBeGreaterThanOrEqual(4.5);
@@ -206,6 +222,17 @@ describe.each(THEMES)('%s theme contrast (WCAG 2.2 AA)', (theme) => {
 
   it('keeps borders translucent so they sit on any surface', () => {
     expect(rgba(value(theme, 'border'))[3]).toBeLessThan(0.2);
+  });
+});
+
+describe('landing button colours', () => {
+  it('uses Ocean Light with a Midnight label, and a slightly darker hover, in both themes', () => {
+    for (const theme of THEMES) {
+      expect(value(theme, 'btn')).toBe('#8db1d6');
+      expect(value(theme, 'btn-fg')).toBe('#122c4f');
+      expect(value(theme, 'btn-hover')).toBe('#78a0cb');
+      expect(luminance(solid(theme, 'btn-hover'))).toBeLessThan(luminance(solid(theme, 'btn')));
+    }
   });
 });
 

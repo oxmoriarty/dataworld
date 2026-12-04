@@ -178,16 +178,12 @@ for (const view of VIEWS) {
 }
 
 /**
- * Public pages in both themes (ui-redesign UI-10 AC2, AC3). The landing page and the log in page
- * are opened signed out at 768 px and 1280 px with the stored theme set before the page loads.
- * The theme attribute must match, nothing may scroll sideways, and axe (contrast included) must
- * find nothing.
+ * Public pages in both themes (ui-redesign UI-10 AC2, AC3). The log in page is opened signed out at
+ * 768 px and 1280 px with the stored theme set before the page loads. The theme attribute must
+ * match, nothing may scroll sideways, and axe (contrast included) must find nothing.
  */
 const THEMES = ['dark', 'light'] as const;
-const PUBLIC_VIEWS = [
-  { name: 'Landing', path: '/', heading: 'See what a supply-chain failure would reach' },
-  { name: 'Log in', path: '/login', heading: 'Log in' },
-] as const;
+const PUBLIC_VIEWS = [{ name: 'Log in', path: '/login', heading: 'Log in' }] as const;
 
 for (const view of PUBLIC_VIEWS) {
   for (const theme of THEMES) {
@@ -200,21 +196,90 @@ for (const view of PUBLIC_VIEWS) {
         await page.goto(`${site.origin}${view.path}`);
         await expect(page.getByRole('heading', { level: 1, name: view.heading })).toBeVisible();
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-        // Reveal sections fade in as they scroll into view. Bring them all in before the checks.
-        await page.evaluate(async () => {
-          for (let y = 0; y <= document.body.scrollHeight; y += 400) {
-            window.scrollTo(0, y);
-            await new Promise((resolve) => setTimeout(resolve, 30));
-          }
-          window.scrollTo(0, 0);
-        });
-        await expect(page.locator('[data-reveal="hidden"]')).toHaveCount(0);
-        await page.waitForTimeout(700);
         const overflow = await mainOverflow(page);
         expect(overflow.main, 'main region overflows horizontally').toBeLessThanOrEqual(0);
         expect(overflow.page, 'page overflows horizontally').toBeLessThanOrEqual(0);
         expect(await axeViolations(page)).toEqual([]);
       });
     }
+  }
+}
+
+/**
+ * The landing page is one screen. At 1440x900, 1280x720 and 768x1024 in both themes it must not
+ * scroll in either direction, the headline and the centre call to action must be visible and
+ * inside the viewport, the headline must stay readable, and axe (contrast included) must be clean.
+ * Only the three links may take focus.
+ */
+const LANDING_SIZES = [
+  { width: 1440, height: 900, minHeadline: 64 },
+  { width: 1280, height: 720, minHeadline: 56 },
+  { width: 768, height: 1024, minHeadline: 44 },
+] as const;
+
+for (const theme of THEMES) {
+  for (const size of LANDING_SIZES) {
+    test(`Landing at ${String(size.width)}x${String(size.height)} in the ${theme} theme`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: size.width, height: size.height });
+      await page.addInitScript((value) => {
+        window.localStorage.setItem('dw-theme', value);
+      }, theme);
+      await page.goto(`${site.origin}/`);
+      const h1 = page.getByRole('heading', { level: 1, name: 'Visualize, and interact with data' });
+      await expect(h1).toBeVisible();
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      const cta = page.getByRole('link', { name: 'Get started' }).last();
+      await expect(cta).toBeVisible();
+      const box = await cta.boundingBox();
+      expect(box?.y ?? 0).toBeGreaterThan(0);
+      expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(size.height);
+
+      const m = await page.evaluate(() => ({
+        sw: document.documentElement.scrollWidth,
+        sh: document.documentElement.scrollHeight,
+        bw: document.body.scrollWidth,
+        bh: document.body.scrollHeight,
+        iw: window.innerWidth,
+        ih: window.innerHeight,
+        lines: (() => {
+          const h = document.querySelector('h1');
+          if (!h) return 0;
+          const range = document.createRange();
+          range.selectNodeContents(h);
+          return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+        })(),
+        font: parseFloat(getComputedStyle(document.querySelector('h1') as Element).fontSize),
+        header: document.querySelector('header, footer') !== null,
+      }));
+      expect(m.sw, 'horizontal scroll').toBeLessThanOrEqual(m.iw);
+      expect(m.bw, 'horizontal scroll (body)').toBeLessThanOrEqual(m.iw);
+      expect(m.sh, 'vertical scroll').toBeLessThanOrEqual(m.ih);
+      expect(m.bh, 'vertical scroll (body)').toBeLessThanOrEqual(m.ih);
+      expect(m.font).toBeGreaterThanOrEqual(size.minHeadline);
+      expect(m.lines).toBe(2);
+      expect(m.header).toBe(false);
+
+      // Keyboard: exactly the three links take focus, each with a visible focus ring.
+      const stops: string[] = [];
+      for (let i = 0; i < 4; i += 1) {
+        await page.keyboard.press('Tab');
+        const stop = await page.evaluate(() => {
+          const el = document.activeElement;
+          if (!el || el === document.body) return 'body';
+          const s = getComputedStyle(el);
+          return `${el.textContent.trim()} ${el.getAttribute('href') ?? ''} ${s.outlineStyle} ${s.outlineWidth}`;
+        });
+        stops.push(stop);
+      }
+      expect(stops).toEqual([
+        'Log in /login solid 2px',
+        'Get started /register solid 2px',
+        'Get started /register solid 2px',
+        'body',
+      ]);
+      expect(await axeViolations(page)).toEqual([]);
+    });
   }
 }

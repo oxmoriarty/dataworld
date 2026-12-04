@@ -91,6 +91,11 @@
   --color-danger: #fb8a8a;
   --color-info: #8db1d6;
 
+  /* Landing buttons, the same in both themes: Ocean Light fill, Midnight label (6.27:1). */
+  --color-btn: #8db1d6;
+  --color-btn-hover: #78a0cb;
+  --color-btn-fg: #122c4f;
+
   /* The Explorer canvas is dark in both themes. */
   --color-canvas: #0a1628;
   --color-canvas-fg: #fbf9e4;
@@ -275,9 +280,6 @@ html[data-theme='light'] {
   .dw-fade {
     transition-duration: var(--duration-base) !important;
   }
-  [data-reveal] {
-    translate: 0px 0px !important;
-  }
 }
 
 /*
@@ -320,4 +322,63 @@ html[data-theme='light'] {
 }
 .dw-enter-side {
   animation-name: dw-enter-side;
+}
+
+/*
+ * Landing hero (single screen). The background is soft radial gradients over the page colour: a
+ * light centre fading to pale Ocean tints at the edges, strongest at the bottom left and the
+ * right. Dark uses Midnight and Ocean glows over Noir.
+ */
+.dw-hero-bg {
+  background-image:
+    radial-gradient(55% 50% at 50% 42%, #fffef5d9 0%, #fffef500 100%),
+    radial-gradient(48% 50% at 0% 100%, #8db1d66b 0%, #8db1d600 100%),
+    radial-gradient(42% 60% at 100% 55%, #8db1d659 0%, #8db1d600 100%),
+    radial-gradient(40% 40% at 100% 0%, #8db1d62e 0%, #8db1d600 100%);
+}
+html[data-theme='dark'] .dw-hero-bg {
+  background-image:
+    radial-gradient(55% 50% at 50% 42%, #0a162899 0%, #0a162800 100%),
+    radial-gradient(48% 50% at 0% 100%, #122c4fcc 0%, #122c4f00 100%),
+    radial-gradient(42% 60% at 100% 55%, #5b88b233 0%, #5b88b200 100%),
+    radial-gradient(40% 40% at 100% 0%, #5b88b21f 0%, #5b88b200 100%);
+}
+
+/*
+ * Landing floating cards drift around their own place: translate within the --dx and --dy
+ * distances and rotate about 1 degree around the base rotation --r. Each card sets its own
+ * duration (--dur) and a negative delay (--wait), so they never move in sync. Composited
+ * transform only. Only visitors with no reduced-motion preference get the animation, so under
+ * the preference the cards stand still at their base rotation. The hero sets data-drift to
+ * paused while the tab is hidden.
+ */
+.dw-drift {
+  transform: translate3d(0, 0, 0) rotate(var(--r, 0deg));
+}
+@keyframes dw-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(var(--r, 0deg));
+  }
+  25% {
+    transform: translate3d(var(--dx, 6px), calc(var(--dy, 6px) * -1), 0)
+      rotate(calc(var(--r, 0deg) + 1deg));
+  }
+  50% {
+    transform: translate3d(calc(var(--dx, 6px) * -0.6), var(--dy, 6px), 0)
+      rotate(calc(var(--r, 0deg) - 1deg));
+  }
+  75% {
+    transform: translate3d(calc(var(--dx, 6px) * -1), calc(var(--dy, 6px) * 0.4), 0)
+      rotate(calc(var(--r, 0deg) + 0.5deg));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dw-drift {
+    animation: dw-drift var(--dur, 8s) ease-in-out var(--wait, 0s) infinite;
+    will-change: transform;
+  }
+  [data-drift='paused'] .dw-drift {
+    animation-play-state: paused;
+  }
 }

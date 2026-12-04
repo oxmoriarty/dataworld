@@ -80,7 +80,7 @@ test('Test 5b: choosing Update now activates the new version and reloads once', 
   await reloaded;
   await waitForControlled(page);
   await expect(
-    page.getByRole('heading', { level: 1, name: 'See what a supply-chain failure would reach' }),
+    page.getByRole('heading', { level: 1, name: 'Visualize, and interact with data' }),
   ).toBeVisible();
   await expect(page.getByText('A new version')).toHaveCount(0);
   // The new version's stylesheet is now part of the cached shell.
@@ -150,7 +150,7 @@ test('Test 6: cache lifecycle, version change and cleanup', async ({ page, conte
   await context.setOffline(true);
   await page.reload();
   await expect(
-    page.getByRole('heading', { level: 1, name: 'See what a supply-chain failure would reach' }),
+    page.getByRole('heading', { level: 1, name: 'Visualize, and interact with data' }),
   ).toBeVisible();
   const missing = await page.evaluate(async () => {
     const results: number[] = [];

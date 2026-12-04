@@ -6,8 +6,11 @@ interface AppShellProps {
   variant: ShellVariant;
   /** Changes on navigation; focus moves to the main landmark so keyboard and screen reader users land on the new view. */
   routeKey?: string;
-  /** `bleed` lets the page draw edge to edge (landing and auth pages). Default `page`. */
-  layout?: 'page' | 'bleed';
+  /**
+   * `bleed` lets the page draw edge to edge (auth pages). `hero` is one full-height screen with no
+   * header, footer or skip link (the landing page). Default `page`.
+   */
+  layout?: 'page' | 'bleed' | 'hero';
   children: ReactNode;
 }
 
@@ -22,6 +25,19 @@ export function AppShell({ variant, routeKey, layout = 'page', children }: AppSh
     }
     main.current?.focus();
   }, [routeKey]);
+
+  if (layout === 'hero') {
+    return (
+      <main
+        id="main"
+        ref={main}
+        tabIndex={-1}
+        className="h-dvh w-full overflow-hidden bg-bg text-fg outline-none"
+      >
+        {children}
+      </main>
+    );
+  }
 
   return (
     <div className="flex min-h-screen flex-col bg-bg text-fg">
