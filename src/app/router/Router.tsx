@@ -12,6 +12,9 @@ import { navigate, useLocation } from './history';
 import { denyProtectedGuard, resolveRoute, type RouteDef, type RouteGuard } from './match';
 import { NotFound } from './NotFound';
 
+/** Public pages that draw edge to edge. Their view lays out its own container. */
+const BLEED_PATHS: ReadonlySet<string> = new Set(['/']);
+
 type Views = ReadonlyMap<RouteDef, LazyExoticComponent<ComponentType>>;
 
 function buildViews(routes: readonly RouteDef[]): Views {
@@ -90,7 +93,11 @@ export function Router({ routes, guard = denyProtectedGuard, protectedBoundary }
   const Boundary = protectedBoundary;
   const isProtected = resolution.route.access === 'protected';
   return (
-    <AppShell variant={isProtected ? 'app' : 'public'} routeKey={location.pathname}>
+    <AppShell
+      variant={isProtected ? 'app' : 'public'}
+      routeKey={location.pathname}
+      layout={!isProtected && BLEED_PATHS.has(resolution.route.path) ? 'bleed' : 'page'}
+    >
       {isProtected && Boundary ? <Boundary>{content}</Boundary> : content}
     </AppShell>
   );

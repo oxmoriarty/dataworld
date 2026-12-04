@@ -275,9 +275,8 @@ html[data-theme='light'] {
   .dw-fade {
     transition-duration: var(--duration-base) !important;
   }
-  [data-reveal],
-  [data-reveal='shown'] {
-    transform: none !important;
+  [data-reveal] {
+    translate: 0px 0px !important;
   }
 }
 

@@ -3,8 +3,14 @@
  * Fails when a public entry chunk reaches a protected chunk (see `lib/chunk-check.ts`).
  */
 import fs from 'node:fs';
+import zlib from 'node:zlib';
 import path from 'node:path';
-import { checkFontBudget, fontPrecacheBytes } from './lib/budgets.ts';
+import {
+  checkFontBudget,
+  checkLandingBudget,
+  fontPrecacheBytes,
+  measureLandingChunk,
+} from './lib/budgets.ts';
 import { CHUNK_GRAPH_FILE, checkChunks } from './lib/chunk-check.ts';
 import { checkSampleDelivery, sampleFingerprints } from './lib/sample-leak.ts';
 import type { ChunkInfo } from './lib/shell-manifest.ts';
@@ -72,7 +78,11 @@ const precacheEntries = (manifest ? (JSON.parse(manifest[0]) as { url: string }[
       : 0,
   }),
 );
-const budgetProblems = checkFontBudget(precacheEntries);
+const landing = measureLandingChunk(
+  chunks,
+  (name) => zlib.gzipSync(fs.readFileSync(path.resolve('dist', name)), { level: 9 }).length,
+);
+const budgetProblems = [...checkFontBudget(precacheEntries), ...checkLandingBudget(landing)];
 if (budgetProblems.length > 0) {
   console.error(`Size budget check FAILED: ${String(budgetProblems.length)} problem(s).`);
   for (const p of budgetProblems) console.error(`  ${p}`);
@@ -80,5 +90,8 @@ if (budgetProblems.length > 0) {
 }
 console.log('Chunk check passed.');
 console.log(`  precached font bytes: ${String(fontPrecacheBytes(precacheEntries))}`);
+console.log(
+  `  landing chunk: ${String(landing?.gzipBytes ?? 0)} bytes gzip (${landing?.files.join(', ') ?? ''})`,
+);
 console.log(`  entry closure: ${result.entryClosure.join(', ')}`);
 console.log(`  protected chunks (dynamic only): ${result.protectedChunks.join(', ')}`);

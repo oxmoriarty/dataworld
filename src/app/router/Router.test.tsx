@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -63,7 +63,10 @@ describe('Router', () => {
       { path: '/other', access: 'public', title: 'Other', load: loadOther },
     ];
     render(<Router routes={table} />);
-    await screen.findByRole('heading', { level: 1, name: 'Data World' });
+    await screen.findByRole('heading', {
+      level: 1,
+      name: 'See what a supply-chain failure would reach',
+    });
     expect(loadHome).toHaveBeenCalledTimes(1);
     expect(loadOther).not.toHaveBeenCalled();
     act(() => {
@@ -76,8 +79,11 @@ describe('Router', () => {
   it('supports link navigation and browser back and forward', async () => {
     const user = userEvent.setup();
     render(<Router routes={routes} />);
-    await screen.findByRole('heading', { level: 1, name: 'Data World' });
-    await user.click(screen.getByRole('link', { name: 'Log in' }));
+    await screen.findByRole('heading', {
+      level: 1,
+      name: 'See what a supply-chain failure would reach',
+    });
+    await user.click(within(screen.getByRole('banner')).getByRole('link', { name: 'Log in' }));
     await screen.findByRole('heading', { level: 1, name: 'Log in' });
     expect(window.location.pathname).toBe('/login');
 

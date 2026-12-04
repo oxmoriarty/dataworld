@@ -6,10 +6,12 @@ interface AppShellProps {
   variant: ShellVariant;
   /** Changes on navigation; focus moves to the main landmark so keyboard and screen reader users land on the new view. */
   routeKey?: string;
+  /** `bleed` lets the page draw edge to edge (landing and auth pages). Default `page`. */
+  layout?: 'page' | 'bleed';
   children: ReactNode;
 }
 
-export function AppShell({ variant, routeKey, children }: AppShellProps) {
+export function AppShell({ variant, routeKey, layout = 'page', children }: AppShellProps) {
   const main = useRef<HTMLElement>(null);
   const first = useRef(true);
 
@@ -22,7 +24,7 @@ export function AppShell({ variant, routeKey, children }: AppShellProps) {
   }, [routeKey]);
 
   return (
-    <div className="flex min-h-screen flex-col bg-surface text-fg">
+    <div className="flex min-h-screen flex-col bg-bg text-fg">
       <a
         href="#main"
         className="sr-only print:hidden focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-10 focus:rounded-md focus:bg-accent focus:px-4 focus:py-2 focus:text-accent-fg"
@@ -38,13 +40,17 @@ export function AppShell({ variant, routeKey, children }: AppShellProps) {
         id="main"
         ref={main}
         tabIndex={-1}
-        className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 outline-none"
+        className={
+          layout === 'bleed'
+            ? 'w-full flex-1 outline-none'
+            : 'mx-auto w-full max-w-6xl flex-1 px-4 py-8 outline-none'
+        }
       >
         {children}
       </main>
       <footer className="border-t border-border print:hidden">
         <div className="mx-auto max-w-6xl px-4 py-4 text-sm">
-          <Link to="/privacy" className="font-medium text-accent underline">
+          <Link to="/privacy" className="font-medium text-link underline">
             Privacy notice
           </Link>
         </div>

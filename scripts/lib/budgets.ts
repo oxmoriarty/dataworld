@@ -38,3 +38,62 @@ export function checkFontBudget(entries: readonly SizedEntry[]): string[] {
       ]
     : [];
 }
+
+/** 25 kB gzip, counted as 1,000 bytes (design 6). Fonts are not chunks, so they are excluded. */
+export const LANDING_CHUNK_BUDGET_GZIP_BYTES = 25_000;
+
+const LANDING_FACADE = '/src/app/public/Landing.tsx';
+
+interface GraphChunk {
+  readonly fileName: string;
+  readonly isEntry: boolean;
+  readonly facadeModuleId: string | null;
+  readonly imports: readonly string[];
+}
+
+export interface LandingMeasure {
+  /** The landing chunk and the chunks only the public pages share with it, never the entry closure. */
+  readonly files: readonly string[];
+  readonly gzipBytes: number;
+}
+
+/**
+ * Measures what the landing route adds on top of the entry: its own chunk plus every chunk it
+ * imports statically that the entry does not already load (so primitives shared with other public
+ * pages count against the landing page, which is the conservative reading).
+ */
+export function measureLandingChunk(
+  chunks: readonly GraphChunk[],
+  gzipSize: (fileName: string) => number,
+): LandingMeasure | null {
+  const byName = new Map(chunks.map((c) => [c.fileName, c]));
+  const landing = chunks.find((c) =>
+    (c.facadeModuleId ?? '').replaceAll('\\', '/').endsWith(LANDING_FACADE),
+  );
+  if (!landing) return null;
+  const closure = (roots: readonly GraphChunk[]): Set<string> => {
+    const seen = new Set<string>();
+    const visit = (c: GraphChunk): void => {
+      if (seen.has(c.fileName)) return;
+      seen.add(c.fileName);
+      for (const dep of c.imports) {
+        const next = byName.get(dep);
+        if (next) visit(next);
+      }
+    };
+    roots.forEach(visit);
+    return seen;
+  };
+  const inEntry = closure(chunks.filter((c) => c.isEntry));
+  const files = [...closure([landing])].filter((f) => !inEntry.has(f)).sort();
+  return { files, gzipBytes: files.reduce((sum, f) => sum + gzipSize(f), 0) };
+}
+
+export function checkLandingBudget(measure: LandingMeasure | null): string[] {
+  if (!measure) return ['The landing chunk was not found in the chunk graph.'];
+  return measure.gzipBytes > LANDING_CHUNK_BUDGET_GZIP_BYTES
+    ? [
+        `The landing chunk is ${String(measure.gzipBytes)} bytes gzip (${measure.files.join(', ')}), over the ${String(LANDING_CHUNK_BUDGET_GZIP_BYTES)} byte budget (design 6).`,
+      ]
+    : [];
+}

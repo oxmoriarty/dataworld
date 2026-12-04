@@ -138,6 +138,34 @@ test.describe('production build under the vercel.json policy', () => {
     expect(violations).toEqual([]);
   });
 
+  for (const theme of ['dark', 'light'] as const) {
+    test(`the landing and log in pages run with no violation in the ${theme} theme`, async ({
+      page,
+    }) => {
+      const violations = await collectViolations(page);
+      await page.addInitScript((value) => {
+        window.localStorage.setItem('dw-theme', value);
+      }, theme);
+      for (const route of ['/', '/login']) {
+        await page.goto(`${site.origin}${route}`);
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+        await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      }
+      // The self-hosted font and the logo load under font-src and img-src 'self'.
+      const font = await page.evaluate(async () => {
+        await document.fonts.ready;
+        return document.fonts.check('16px Geist');
+      });
+      expect(font).toBe(true);
+      const logo = await page.evaluate(() => {
+        const img = document.querySelector('img[src$="brand/logo.svg"]');
+        return img instanceof HTMLImageElement && img.complete && img.naturalWidth > 0;
+      });
+      expect(logo).toBe(true);
+      expect(violations).toEqual([]);
+    });
+  }
+
   test('negative control: the collector reports a blocked connection, and inline script', async ({
     page,
   }) => {

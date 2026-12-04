@@ -176,3 +176,45 @@ for (const view of VIEWS) {
     });
   }
 }
+
+/**
+ * Public pages in both themes (ui-redesign UI-10 AC2, AC3). The landing page and the log in page
+ * are opened signed out at 768 px and 1280 px with the stored theme set before the page loads.
+ * The theme attribute must match, nothing may scroll sideways, and axe (contrast included) must
+ * find nothing.
+ */
+const THEMES = ['dark', 'light'] as const;
+const PUBLIC_VIEWS = [
+  { name: 'Landing', path: '/', heading: 'See what a supply-chain failure would reach' },
+  { name: 'Log in', path: '/login', heading: 'Log in' },
+] as const;
+
+for (const view of PUBLIC_VIEWS) {
+  for (const theme of THEMES) {
+    for (const size of VIEWPORTS) {
+      test(`${view.name} at ${String(size.width)} px in the ${theme} theme`, async ({ page }) => {
+        await page.setViewportSize(size);
+        await page.addInitScript((value) => {
+          window.localStorage.setItem('dw-theme', value);
+        }, theme);
+        await page.goto(`${site.origin}${view.path}`);
+        await expect(page.getByRole('heading', { level: 1, name: view.heading })).toBeVisible();
+        await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+        // Reveal sections fade in as they scroll into view. Bring them all in before the checks.
+        await page.evaluate(async () => {
+          for (let y = 0; y <= document.body.scrollHeight; y += 400) {
+            window.scrollTo(0, y);
+            await new Promise((resolve) => setTimeout(resolve, 30));
+          }
+          window.scrollTo(0, 0);
+        });
+        await expect(page.locator('[data-reveal="hidden"]')).toHaveCount(0);
+        await page.waitForTimeout(700);
+        const overflow = await mainOverflow(page);
+        expect(overflow.main, 'main region overflows horizontally').toBeLessThanOrEqual(0);
+        expect(overflow.page, 'page overflows horizontally').toBeLessThanOrEqual(0);
+        expect(await axeViolations(page)).toEqual([]);
+      });
+    }
+  }
+}
