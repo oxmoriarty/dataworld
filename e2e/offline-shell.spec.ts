@@ -34,7 +34,9 @@ test('Test 1: the public shell reloads offline', async ({ page, context }) => {
   const start = site.requests.length;
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByRole('heading', { level: 1, name: 'Data World' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'See what a supply-chain failure would reach' }),
+  ).toBeVisible();
   // Nothing from the page reached the server, so it really came from the worker cache.
   expect(appRequestsSince(start)).toEqual([]);
   // The offline notice does not claim that user data is available.

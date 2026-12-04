@@ -125,7 +125,7 @@ test.describe('anonymous visitors', () => {
   test('public pages stay public', async ({ page }) => {
     await start(page, 'unauthenticated');
     for (const [route, heading] of [
-      ['/', 'Data World'],
+      ['/', 'See what a supply-chain failure would reach'],
       ['/privacy', 'Privacy notice'],
       ['/login', 'Log in'],
       ['/register', 'Create an account'],
@@ -215,7 +215,9 @@ test.describe('signed-in visitors on public auth pages', () => {
     await page.goto(`${site.origin}/privacy`);
     await expect(page.getByRole('heading', { level: 1, name: 'Privacy notice' })).toBeVisible();
     await page.goto(`${site.origin}/`);
-    await expect(page.getByRole('heading', { level: 1, name: 'Data World' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'See what a supply-chain failure would reach' }),
+    ).toBeVisible();
   });
 
   test('/reset-password without a session explains a dead link and shows no form', async ({

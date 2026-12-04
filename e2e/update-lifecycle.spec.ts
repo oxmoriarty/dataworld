@@ -79,7 +79,9 @@ test('Test 5b: choosing Update now activates the new version and reloads once', 
   await prompt.getByRole('button', { name: 'Update now' }).click();
   await reloaded;
   await waitForControlled(page);
-  await expect(page.getByRole('heading', { level: 1, name: 'Data World' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'See what a supply-chain failure would reach' }),
+  ).toBeVisible();
   await expect(page.getByText('A new version')).toHaveCount(0);
   // The new version's stylesheet is now part of the cached shell.
   expect((await listCaches(page)).map((e) => e.url).some((u) => u.endsWith('-v2.css'))).toBe(true);
@@ -147,7 +149,9 @@ test('Test 6: cache lifecycle, version change and cleanup', async ({ page, conte
   // The new shell works offline, and a missing resource fails gracefully instead of hanging.
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByRole('heading', { level: 1, name: 'Data World' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'See what a supply-chain failure would reach' }),
+  ).toBeVisible();
   const missing = await page.evaluate(async () => {
     const results: number[] = [];
     for (const url of ['/assets/never-cached-abc.js', '/samples/entities.csv']) {
