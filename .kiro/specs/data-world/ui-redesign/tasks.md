@@ -15,26 +15,26 @@ change.
 
 ## U1. Foundations
 
-- [ ] U1.1 Tokens for both themes in `src/index.css` (colour roles from the brand image, type
+- [x] U1.1 Tokens for both themes in `src/index.css` (colour roles from the brand image, type
   scale, spacing, radius, elevation, motion), reduced-motion rule, extended contrast test.
   - Req: UI-1 AC1, AC2, AC5; UI-2 AC3; UI-8 AC3.
-- [ ] U1.2 Self-hosted fonts, preload, fallback metrics, precache budget check.
+- [x] U1.2 Self-hosted fonts, preload, fallback metrics, precache budget check.
   - Req: UI-2 AC1, AC2.
-- [ ] U1.3 Theme control (Dark, Light, System), stored on the device, applied before mount, no CSP
+- [x] U1.3 Theme control (Dark, Light, System), stored on the device, applied before mount, no CSP
   change; privacy notice line.
   - Req: UI-1 AC3.
-- [ ] U1.4 Placeholder logo component and SVG; icon generation script; favicon and PWA icons.
+- [x] U1.4 Placeholder logo component and SVG; icon generation script; favicon and PWA icons.
   - Req: UI-9.
-- [ ] U1.5 Primitives in `src/app/ui/` with unit tests; boundary rule (no stores or services);
+- [x] U1.5 Primitives in `src/app/ui/` with unit tests; boundary rule (no stores or services);
   repository rule (no raw colours in components).
   - Req: UI-3.
 
 ## U2. Prove the look (review gate)
 
-- [ ] U2.1 Landing page: hero with animated graph preview, How it works, Key features, Provenance
+- [x] U2.1 Landing page: hero with animated graph preview, How it works, Key features, Provenance
   and trust, call to action, footer; scroll reveal; reduced-motion still frame; landing chunk budget.
   - Req: UI-5, UI-8 AC2 to AC5.
-- [ ] U2.2 Log in page in the new auth layout.
+- [x] U2.2 Log in page in the new auth layout.
   - Req: UI-6.
 - [ ] U2.3 **[GATE]** Owner reviews screenshots of U2.1 and U2.2 in both themes and at both widths.
   Changes to the direction are made here, before the rollout.
