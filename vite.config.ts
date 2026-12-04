@@ -5,6 +5,7 @@ import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin, type UserConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { appVersion } from './scripts/lib/app-version.ts';
+import { checkFontBudget, isFontUrl } from './scripts/lib/budgets.ts';
 import { CHUNK_GRAPH_FILE } from './scripts/lib/chunk-check.ts';
 import { selectPublicShell, type ChunkInfo } from './scripts/lib/shell-manifest.ts';
 
@@ -165,12 +166,20 @@ function productionConfig(): UserConfig {
         manifest: false,
         devOptions: { enabled: false },
         injectManifest: {
-          globPatterns: ['index.html', 'assets/**/*.{js,css}'],
+          globPatterns: ['index.html', 'assets/**/*.{js,css}', 'fonts/*.woff2'],
           manifestTransforms: [
-            (entries) => ({
-              manifest: entries.filter((entry) => shell.files().has(entry.url)),
-              warnings: [],
-            }),
+            (entries) => {
+              // The self-hosted fonts are static files of the public shell, so the pages render
+              // with them offline. The build fails when they outgrow their budget (UI-2 AC2).
+              const manifest = entries.filter(
+                (entry) => shell.files().has(entry.url) || isFontUrl(entry.url),
+              );
+              const problems = checkFontBudget(
+                manifest.map((entry) => ({ url: entry.url, bytes: entry.size })),
+              );
+              if (problems.length > 0) throw new Error(problems.join(' '));
+              return { manifest, warnings: [] };
+            },
           ],
         },
       }),

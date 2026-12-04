@@ -1,6 +1,51 @@
 @import 'tailwindcss';
 
 /*
+ * Self-hosted fonts (UI-2). Geist for the interface and Geist Mono for hashes, ids, code and
+ * numbers, Latin subset, variable weight, SIL Open Font License (public/fonts/OFL-*.txt). The
+ * files are served from the same origin, as the CSP requires (font-src 'self'). `swap` shows
+ * the fallback text first. The two "Fallback" faces adjust a local system font to Geist's
+ * average width and vertical metrics, so the swap moves the layout as little as possible.
+ */
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/geist-latin-wght-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/geist-mono-latin-wght-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* Metrics from @capsizecss/metrics: Geist against Arial, Geist Mono against Courier New. */
+@font-face {
+  font-family: 'Geist Fallback';
+  src: local('Arial'), local('Helvetica Neue'), local('Helvetica');
+  size-adjust: 104.76%;
+  ascent-override: 95.93%;
+  descent-override: 28.16%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Geist Mono Fallback';
+  src: local('Courier New'), local('Courier');
+  size-adjust: 99.98%;
+  ascent-override: 100.52%;
+  descent-override: 29.51%;
+  line-gap-override: 0%;
+}
+
+/*
  * Design tokens (ui-redesign design.md 2). One set of names, two themes.
  *
  * The values in `@theme static` are the dark theme and the defaults. `html[data-theme='light']`

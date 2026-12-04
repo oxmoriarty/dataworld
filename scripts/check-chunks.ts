@@ -4,6 +4,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { checkFontBudget, fontPrecacheBytes } from './lib/budgets.ts';
 import { CHUNK_GRAPH_FILE, checkChunks } from './lib/chunk-check.ts';
 import { checkSampleDelivery, sampleFingerprints } from './lib/sample-leak.ts';
 import type { ChunkInfo } from './lib/shell-manifest.ts';
@@ -60,6 +61,24 @@ if (sampleProblems.length > 0) {
   for (const p of sampleProblems) console.error(`  ${p}`);
   process.exit(1);
 }
+
+// The self-hosted fonts in the precache stay within their budget (UI-2 AC2), and every listed
+// file exists. The vite config enforces the same limit while it builds the list.
+const precacheEntries = (manifest ? (JSON.parse(manifest[0]) as { url: string }[]) : []).map(
+  (e) => ({
+    url: e.url,
+    bytes: fs.existsSync(path.resolve('dist', e.url))
+      ? fs.statSync(path.resolve('dist', e.url)).size
+      : 0,
+  }),
+);
+const budgetProblems = checkFontBudget(precacheEntries);
+if (budgetProblems.length > 0) {
+  console.error(`Size budget check FAILED: ${String(budgetProblems.length)} problem(s).`);
+  for (const p of budgetProblems) console.error(`  ${p}`);
+  process.exit(1);
+}
 console.log('Chunk check passed.');
+console.log(`  precached font bytes: ${String(fontPrecacheBytes(precacheEntries))}`);
 console.log(`  entry closure: ${result.entryClosure.join(', ')}`);
 console.log(`  protected chunks (dynamic only): ${result.protectedChunks.join(', ')}`);
