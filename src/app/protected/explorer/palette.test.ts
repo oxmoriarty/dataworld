@@ -28,7 +28,7 @@ describe('explorer palette', () => {
     },
   );
 
-  it('reads the node-fg token for labels', () => {
+  it('reads the fg token for labels', () => {
     expect(FG).toMatch(/^#[0-9a-f]{6}$/i);
   });
 

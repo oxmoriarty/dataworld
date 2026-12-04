@@ -4,6 +4,7 @@ import { Link } from '../router/Link';
 import { useLocation } from '../router/history';
 import { LogoutControls } from '../auth/LogoutControls';
 import { ThemeControl } from '../theme/ThemeControl';
+import { Logo } from '../ui/Logo';
 import { appNav } from './nav';
 import { CloudNotices } from './CloudNotices';
 import { SessionBanner } from './SessionBanner';
@@ -33,11 +34,8 @@ export function Header({ variant }: { variant: ShellVariant }) {
   return (
     <header className="border-b border-border bg-bg-subtle text-fg print:hidden">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
-        <Link
-          to={variant === 'app' ? '/app' : '/'}
-          className="mr-auto rounded-md text-lg font-semibold"
-        >
-          Data World
+        <Link to={variant === 'app' ? '/app' : '/'} className="mr-auto rounded-md">
+          <Logo size="sm" />
         </Link>
         {variant === 'app' && (
           <div className="flex flex-wrap items-center gap-2">

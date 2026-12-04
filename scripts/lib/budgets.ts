@@ -14,6 +14,11 @@ export function isFontUrl(url: string): boolean {
   return /^fonts\/[A-Za-z0-9._-]+\.woff2$/.test(url);
 }
 
+/** The logo mark is a small static file of the public shell, so the pages show it offline. */
+export function isBrandUrl(url: string): boolean {
+  return url === 'brand/logo.svg';
+}
+
 export interface SizedEntry {
   readonly url: string;
   readonly bytes: number;

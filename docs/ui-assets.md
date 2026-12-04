@@ -39,3 +39,19 @@ Spec: `.kiro/specs/data-world/ui-redesign/` (requirements UI-1, UI-2, UI-9; desi
   another tab is picked up through the `storage` event.
 - The control (`src/app/theme/ThemeControl.tsx`) is one radio group in the header, which every page
   (public and signed in) shows.
+
+## Logo and icons (UI-9)
+
+- **One mark file:** `public/brand/logo.svg` (placeholder: three linked nodes in a rounded square, in
+  Midnight, Ocean and Pearl Perfect). `src/app/ui/Logo.tsx` shows it with the word mark "Data World"
+  as text in the interface font. The header and the public pages use the component.
+- **Replacing the logo** (U6.4): replace `public/brand/logo.svg`, run `npm run brand:icons`, commit the
+  changed files. The script (`scripts/brand-icons.ts`) copies the SVG to `public/favicon.svg` and
+  renders `public/icons/icon-192.png`, `icon-512.png`, `apple-touch-icon.png` (180 px) and
+  `icon-maskable-512.png` with the Chromium that Playwright already installs. No new dependency, and
+  the build never runs it.
+- `index.html` links the SVG favicon, the 192 px icon and the touch icon. There is no web app
+  manifest in the project (`manifest: false` in `vite.config.ts`), so the 512 px and maskable icons
+  are ready for one but not referenced yet. `scripts/brand.repo.test.ts` checks that the files exist
+  with the right sizes and that the favicon matches the logo.
+- The logo file is in the service worker precache (about 0.8 kB) so the pages show it offline.
