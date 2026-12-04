@@ -96,6 +96,8 @@ Environment variables (all public, compiled into the bundle; never put a secret 
 variable): `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_REGISTRY_ADDRESS`,
 `VITE_BASE_RPC_URL`. Without the Supabase pair the app shows a "cloud storage is not configured"
 notice and signing in is off. Automated tests use an in-repo fake backend and need no variables.
+Copy [`.env.example`](.env.example) to `.env.local` and fill it in; it also lists the variables for
+the access-control suite.
 
 ### Scripts
 
