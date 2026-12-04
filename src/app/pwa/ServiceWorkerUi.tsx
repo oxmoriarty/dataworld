@@ -43,7 +43,7 @@ export function UpdatePrompt({ client }: { client: ServiceWorkerClient }) {
       </span>
       <button
         type="button"
-        className="bg-accent text-fg-inverse rounded-md px-3 py-1"
+        className="bg-accent text-accent-fg rounded-md px-3 py-1"
         onClick={client.applyUpdate}
       >
         Update now

@@ -1,48 +1,238 @@
 @import 'tailwindcss';
 
 /*
- * Theme tokens (design.md 3.4): dark neutral (slate 900 to 950), blue accent, white light theme.
- * Components use these names (bg-canvas-900, text-fg-muted, ...) instead of raw colour values.
- * Contrast of every text/background pair is asserted in src/app/theme.test.ts.
+ * Design tokens (ui-redesign design.md 2). One set of names, two themes.
+ *
+ * The values in `@theme static` are the dark theme and the defaults. `html[data-theme='light']`
+ * below overrides the themed colour roles, shadows and glow; the entry script sets the attribute
+ * (src/app/theme/theme.ts) and index.html ships `data-theme="dark"`, so the first paint is dark.
+ * Utilities read the variables at use time, so the override needs no second stylesheet.
+ *
+ * Brand colours (owner image): Midnight #122C4F, Pearl Perfect #FBF9E4, Noir #000000, Ocean
+ * #5B88B2. Ocean Deep and Ocean Light are the only derived accent shades. The remaining values
+ * are neutrals tinted toward Midnight and status colours tuned to sit with the brand. The
+ * contrast of every pair used in either theme is asserted in src/app/theme.test.ts, so a
+ * failing value is changed there, never accepted.
+ *
+ * Components use these names (bg-panel, text-fg-muted, border-border-strong, ...) and never raw
+ * colour values. Alpha is written as an 8-digit hex so the test can composite it.
  */
-@theme {
-  --color-canvas-950: #020617;
-  --color-canvas-900: #0f172a;
-  --color-canvas-800: #1e293b;
-  --color-canvas-700: #334155;
+@theme static {
+  /* Brand, fixed in both themes. */
+  --color-midnight: #122c4f;
+  --color-pearl: #fbf9e4;
+  --color-noir: #000000;
+  --color-ocean: #5b88b2;
+  --color-ocean-deep: #36608a;
+  --color-ocean-light: #8db1d6;
 
-  --color-surface: #ffffff;
-  --color-surface-subtle: #f8fafc;
-  --color-border: #cbd5e1;
-  --color-border-on-dark: #64748b;
+  /* Colour roles, dark values. */
+  --color-bg: #000000;
+  --color-bg-subtle: #0a1628;
+  --color-panel: #0d1f38;
+  --color-panel-raised: #122c4f;
+  --color-border: #fbf9e41a;
+  --color-border-strong: #5b88b2;
+  --color-fg: #fbf9e4;
+  --color-fg-muted: #b8bfc9;
+  --color-accent: #5b88b2;
+  --color-accent-fg: #000000;
+  --color-accent-hover: #8db1d6;
+  --color-accent-soft: #5b88b229;
+  --color-link: #8db1d6;
+  --color-focus: #8db1d6;
+  --color-success: #4ade80;
+  --color-warning: #fbbf24;
+  --color-danger: #fb8a8a;
+  --color-info: #8db1d6;
 
-  --color-fg: #0f172a;
-  --color-fg-muted: #475569;
-  --color-fg-inverse: #f8fafc;
-  --color-fg-inverse-muted: #cbd5e1;
+  /* The Explorer canvas is dark in both themes. */
+  --color-canvas: #0a1628;
+  --color-canvas-fg: #fbf9e4;
+  --color-canvas-link: #8db1d6;
+  --color-node-type-1: #60a5fa;
+  --color-node-type-2: #34d399;
+  --color-node-type-3: #fbbf24;
+  --color-node-type-4: #a78bfa;
+  --color-node-type-5: #fb7185;
+  --color-node-type-6: #22d3ee;
+  --color-node-type-7: #a3e635;
+  --color-node-type-8: #e879f9;
+  --color-state-disrupted: #f87171;
+  --color-state-affected: #fbbf24;
+  --color-state-alternative: #8db1d6;
+  /* Text on a node card (light tint on the dark canvas), the same in both themes. */
+  --color-node-fg: #122c4f;
 
-  --color-accent: #1d4ed8;
-  --color-accent-hover: #1e40af;
-  --color-accent-soft: #dbeafe;
-  --color-accent-on-dark: #93c5fd;
+  /* Legacy names from the first release, kept so existing views keep working. */
+  --color-surface: var(--color-bg);
+  --color-surface-subtle: var(--color-bg-subtle);
 
-  --color-focus: #2563eb;
-  --color-focus-on-dark: #93c5fd;
+  /* Type. Geist and Geist Mono are self-hosted (see the font-face rules below). */
+  --font-sans:
+    'Geist', 'Geist Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+  --font-mono:
+    'Geist Mono', 'Geist Mono Fallback', ui-monospace, SFMono-Regular, Menlo, Consolas,
+    'Liberation Mono', monospace;
+
+  --text-display: 3rem;
+  --text-display--line-height: 1.1;
+  --text-display--letter-spacing: -0.03em;
+  --text-display-sm: 2.25rem;
+  --text-display-sm--line-height: 1.1;
+  --text-display-sm--letter-spacing: -0.03em;
+  --text-h1: 1.875rem;
+  --text-h1--line-height: 1.3;
+  --text-h1--letter-spacing: -0.02em;
+  --text-h2: 1.5rem;
+  --text-h2--line-height: 1.3;
+  --text-h2--letter-spacing: -0.015em;
+  --text-h3: 1.25rem;
+  --text-h3--line-height: 1.3;
+  --text-h3--letter-spacing: -0.01em;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.55;
+  --text-small: 0.8125rem;
+  --text-small--line-height: 1.5;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.5;
+
+  /* Space is Tailwind's 4 px grid (--spacing: 0.25rem). Page gutters follow below. */
+  --spacing: 0.25rem;
+
+  /* Radius: 6 px controls, 10 px panels, 14 px dialogs and the landing preview frame. */
+  --radius-control: 6px;
+  --radius-panel: 10px;
+  --radius-dialog: 14px;
+
+  /* Elevation. Dark panels use a faint lit top edge instead of a shadow. */
+  --shadow-panel: inset 0 1px 0 0 #fbf9e414;
+  --shadow-overlay: 0 12px 32px 0 #00000099, inset 0 1px 0 0 #fbf9e41a;
+
+  /* Motion. */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
+  --duration-reveal: 600ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+html[data-theme='light'] {
+  --color-bg: #fbf9e4;
+  --color-bg-subtle: #f3f0d6;
+  --color-panel: #fffef5;
+  --color-panel-raised: #ffffff;
+  --color-border: #122c4f1f;
+  --color-border-strong: #5b88b2;
+  --color-fg: #122c4f;
+  --color-fg-muted: #4a5a70;
+  --color-accent: #122c4f;
+  --color-accent-fg: #fbf9e4;
+  --color-accent-hover: #1b3d68;
+  --color-accent-soft: #5b88b224;
+  --color-link: #36608a;
+  --color-focus: #5b88b2;
+  --color-success: #166534;
+  --color-warning: #92400e;
+  --color-danger: #b01818;
+  --color-info: #36608a;
+  --shadow-panel: 0 1px 2px 0 #122c4f14, 0 4px 12px 0 #122c4f0f;
+  --shadow-overlay: 0 12px 32px 0 #122c4f33;
+}
+
+/* Hero glow and dot grid (CSS only). Defined per theme because the glow differs. */
+:root {
+  --dw-brand-glow:
+    radial-gradient(60% 50% at 70% 0%, #5b88b238 0%, transparent 70%),
+    radial-gradient(50% 60% at 0% 0%, #122c4f99 0%, transparent 70%);
+  --dw-dot-grid: radial-gradient(#fbf9e41f 1px, transparent 1px);
+  --dw-gutter: 1.5rem;
+}
+html[data-theme='light'] {
+  --dw-brand-glow:
+    radial-gradient(60% 50% at 70% 0%, #5b88b233 0%, transparent 70%),
+    radial-gradient(50% 60% at 0% 0%, #5b88b21a 0%, transparent 70%);
+  --dw-dot-grid: radial-gradient(#122c4f26 1px, transparent 1px);
+}
+@media (min-width: 80rem) {
+  :root {
+    --dw-gutter: 2rem;
+  }
+}
+
+/* Duration and easing helpers for the motion tokens above. */
+@utility duration-fast {
+  transition-duration: var(--duration-fast);
+}
+@utility duration-base {
+  transition-duration: var(--duration-base);
+}
+@utility duration-slow {
+  transition-duration: var(--duration-slow);
+}
+@utility duration-reveal {
+  transition-duration: var(--duration-reveal);
 }
 
 @layer base {
   html {
-    background-color: var(--color-surface);
+    background-color: var(--color-bg);
     color: var(--color-fg);
+    font-family: var(--font-sans);
+    font-size: 16px;
+  }
+  html[data-theme='dark'] {
+    color-scheme: dark;
+  }
+  html[data-theme='light'] {
+    color-scheme: light;
+  }
+  body {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--font-mono);
+  }
+  /* Tabular figures wherever numbers line up. */
+  table,
+  .tabular {
+    font-variant-numeric: tabular-nums;
   }
 
   :focus-visible {
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;
   }
+}
 
-  .on-dark :focus-visible {
-    outline-color: var(--color-focus-on-dark);
+/*
+ * Reduced motion (UI-8 AC3). Transitions and animations finish at once, so nothing moves and
+ * content is never held back. Opacity fades keep their duration through `.dw-fade`.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+  .dw-fade {
+    transition-duration: var(--duration-base) !important;
+  }
+  [data-reveal],
+  [data-reveal='shown'] {
+    transform: none !important;
   }
 }
 

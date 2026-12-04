@@ -694,7 +694,7 @@ function ExplorerCanvasInner({
             data-affected-keys={stylingKeys?.affected ?? ''}
             data-retains-keys={stylingKeys?.retains ?? ''}
             data-affected-edges={stylingKeys?.affectedEdges ?? ''}
-            className="h-[60vh] min-h-80 rounded-md border border-border bg-surface-subtle"
+            className="h-[60vh] min-h-80 rounded-md border border-border bg-canvas"
           >
             <ReactFlow
               nodes={nodes}

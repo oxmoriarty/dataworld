@@ -15,12 +15,12 @@ import type { LocalDataStatus } from '../../services/localData';
 
 const BASE =
   'inline-flex min-h-9 items-center rounded-md border px-3 text-sm font-medium disabled:opacity-60';
-/** The dialog sits on the light surface in both tones. */
+/** The dialog sits on the page surface in both tones. */
 const BASE_PLAIN = `${BASE} border-border bg-surface text-fg`;
 const TONES = {
-  /** On the dark header. */
-  'on-dark': `${BASE} border-border-on-dark text-fg-inverse hover:bg-canvas-700`,
-  /** On the light page surface of the Account page. */
+  /** In the header band. */
+  'on-dark': `${BASE} border-border-strong bg-transparent text-fg hover:bg-accent-soft`,
+  /** On the page surface of the Account page. */
   'on-light': `${BASE} border-border bg-surface text-fg`,
 } as const;
 
@@ -197,7 +197,7 @@ export function LogoutControls({ tone = 'on-dark' }: { tone?: keyof typeof TONES
         <span
           id={allGate.noteId ?? undefined}
           role="note"
-          className={`w-full text-sm ${tone === 'on-dark' ? 'text-fg-inverse-muted' : 'text-fg-muted'}`}
+          className={'w-full text-sm text-fg-muted'}
         >
           {allGate.reason}
         </span>

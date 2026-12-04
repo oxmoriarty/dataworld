@@ -17,7 +17,7 @@ export function ErrorFallback({ onRetry, level }: { onRetry: () => void; level: 
         <button
           type="button"
           onClick={onRetry}
-          className="rounded-md bg-accent px-4 py-2 font-medium text-fg-inverse hover:bg-accent-hover"
+          className="rounded-md bg-accent px-4 py-2 font-medium text-accent-fg hover:bg-accent-hover"
         >
           Try again
         </button>

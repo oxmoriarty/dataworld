@@ -16,7 +16,7 @@ function ConnectedChip({ stores, chipClass }: { stores: ProtectedStores; chipCla
       </p>
       <button
         type="button"
-        className={`${chipClass} hover:bg-canvas-700`}
+        className={`${chipClass} hover:bg-accent-soft`}
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => {

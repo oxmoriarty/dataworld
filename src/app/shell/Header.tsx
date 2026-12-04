@@ -20,17 +20,17 @@ const publicNav = [
 ];
 
 const linkClass =
-  'rounded-md px-3 py-2 text-sm font-medium text-fg-inverse-muted hover:bg-canvas-700 hover:text-fg-inverse aria-[current=page]:bg-canvas-700 aria-[current=page]:text-fg-inverse';
+  'rounded-md px-3 py-2 text-sm font-medium text-fg-muted hover:bg-accent-soft hover:text-fg aria-[current=page]:bg-accent-soft aria-[current=page]:text-fg';
 
 const chipClass =
-  'inline-flex min-h-9 items-center gap-2 rounded-md border border-border-on-dark px-3 text-sm text-fg-inverse-muted';
+  'inline-flex min-h-9 items-center gap-2 rounded-md border border-border-strong px-3 text-sm text-fg-muted';
 
 export function Header({ variant }: { variant: ShellVariant }) {
   const { pathname } = useLocation();
   const [syncOpen, setSyncOpen] = useState(false);
   const items = variant === 'app' ? appNav : publicNav;
   return (
-    <header className="on-dark bg-canvas-900 text-fg-inverse print:hidden">
+    <header className="border-b border-border bg-bg-subtle text-fg print:hidden">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
         <Link
           to={variant === 'app' ? '/app' : '/'}
@@ -54,7 +54,7 @@ export function Header({ variant }: { variant: ShellVariant }) {
       </div>
       <nav
         aria-label={variant === 'app' ? 'Application' : 'Account'}
-        className="border-t border-border-on-dark"
+        className="border-t border-border"
       >
         <ul className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 py-2">
           {items.map((item) => (
@@ -76,7 +76,7 @@ export function Header({ variant }: { variant: ShellVariant }) {
         </div>
       )}
       {variant === 'app' && (
-        <div className="bg-surface-subtle text-fg">
+        <div className="bg-bg-subtle text-fg">
           <SessionBanner />
           <SyncDetails open={syncOpen} />
           <DeletedInCloudNotice />

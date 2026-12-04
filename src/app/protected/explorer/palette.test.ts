@@ -15,7 +15,7 @@ function ratio(a: string, b: string): number {
 }
 
 const css = readFileSync(new URL('../../../index.css', import.meta.url), 'utf8');
-const FG = /--color-fg:\s*(#[0-9a-f]{6})/i.exec(css)?.[1] ?? '';
+const FG = /--color-node-fg:\s*(#[0-9a-f]{6})/i.exec(css)?.[1] ?? '';
 const WHITE = '#ffffff';
 
 describe('explorer palette', () => {
@@ -28,7 +28,7 @@ describe('explorer palette', () => {
     },
   );
 
-  it('reads the fg token for labels', () => {
+  it('reads the node-fg token for labels', () => {
     expect(FG).toMatch(/^#[0-9a-f]{6}$/i);
   });
 

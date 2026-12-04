@@ -34,7 +34,7 @@ function EntityNodeView({ data, selected }: NodeProps<EntityNodeData>) {
   const ScenarioIcon = scenario?.Icon;
   return (
     <div
-      className="flex h-full w-full items-center gap-2 overflow-hidden rounded-md px-2 text-fg"
+      className="flex h-full w-full items-center gap-2 overflow-hidden rounded-md px-2 text-node-fg"
       data-scenario-state={data.scenarioState}
       style={{
         background: dimmed ? '#f8fafc' : (scenario?.tint ?? style?.color.tint ?? '#f8fafc'),

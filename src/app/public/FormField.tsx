@@ -8,11 +8,11 @@ interface FormFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id
 }
 
 export const inputClass =
-  'block w-full rounded-md border border-border bg-surface px-3 py-2 text-fg disabled:opacity-60 aria-[invalid=true]:border-2 aria-[invalid=true]:border-fg';
+  'block w-full rounded-md border border-border-strong bg-surface px-3 py-2 text-fg disabled:opacity-60 aria-[invalid=true]:border-2 aria-[invalid=true]:border-fg';
 export const buttonClass =
-  'inline-flex items-center justify-center rounded-md bg-accent px-4 py-2 font-medium text-fg-inverse hover:bg-accent-hover disabled:opacity-60';
+  'inline-flex items-center justify-center rounded-md bg-accent px-4 py-2 font-medium text-accent-fg hover:bg-accent-hover disabled:opacity-60';
 export const secondaryButtonClass =
-  'inline-flex items-center justify-center rounded-md border border-border bg-surface px-4 py-2 font-medium text-fg disabled:opacity-60';
+  'inline-flex items-center justify-center rounded-md border border-border-strong bg-surface px-4 py-2 font-medium text-fg disabled:opacity-60';
 
 /** Label, input, optional hint and per-field error, tied together with aria-describedby. */
 export function FormField({ label, error, hint, inputRef, ...input }: FormFieldProps) {
