@@ -27,6 +27,7 @@
     "scan:dist": "node --disable-warning=ExperimentalWarning --experimental-strip-types scripts/scan-dist.ts",
     "check:migrations": "node --disable-warning=ExperimentalWarning --experimental-strip-types scripts/lint-migrations.ts",
     "test:access-control": "node --disable-warning=ExperimentalWarning --experimental-strip-types scripts/access-control/run.ts",
+    "ui:screenshots": "node --disable-warning=ExperimentalWarning --experimental-strip-types scripts/ui-screenshots.ts",
     "brand:icons": "node --disable-warning=ExperimentalWarning --experimental-strip-types scripts/brand-icons.ts",
     "check:security": "npm run check:boundaries && npm run check:secrets && npm run check:migrations"
   },
