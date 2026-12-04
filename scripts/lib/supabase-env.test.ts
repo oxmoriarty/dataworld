@@ -69,6 +69,19 @@ describe('Supabase env guard', () => {
     expect(isPlatformViteName(['VITE', 'VERCEL', 'SEC' + 'RET', 'X'].join('_'))).toBe(false);
   });
 
+  it('still scans the value of a skipped platform variable, and keeps key-like names', () => {
+    const planted = ['sb', 'sec' + 'ret', 'abcdefghijklmnop'].join('_');
+    expect(scanEnvVars({ VITE_VERCEL_THING: planted }).map((f) => f.rule)).toEqual([
+      'supabase-secret-key',
+    ]);
+    expect(
+      scanEnvVars({ VITE_VERCEL_OBSERVABILITY_CLIENT_CONFIG: '{"enabled":true,"sampleRate":1}' }),
+    ).toEqual([]);
+    for (const word of ['SERVICE_KEY', 'AUTH', 'CREDENTIALS']) {
+      expect(isPlatformViteName(`VITE_VERCEL_${word}`)).toBe(false);
+    }
+  });
+
   it('does not skip platform names written in .env files', () => {
     const value = ['sb', 'sec' + 'ret', 'abcdefghijklmnop'].join('_');
     const root = makeFixture({ '.env.production': `VITE_VERCEL_THING=${value}\n` });

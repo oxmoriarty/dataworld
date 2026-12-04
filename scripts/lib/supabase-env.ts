@@ -20,8 +20,16 @@ import { scanText, VITE_ALLOWED_NAMES, SECRET_NAME_WORD, type Finding } from './
  */
 const PLATFORM_VITE_NAME = /^VITE_VERCEL_[A-Z0-9_]+$/;
 
+/** Extra words that keep a platform name from being skipped, on top of the shared secret words. */
+const PLATFORM_SECRET_WORD = /(?:^|_)(?:KEY|KEYS|AUTH|CREDENTIAL|CREDENTIALS|CERT|SIGNING)(?:_|$)/;
+
 export function isPlatformViteName(name: string): boolean {
-  return PLATFORM_VITE_NAME.test(name) && !SECRET_NAME_WORD.test(name.slice('VITE_'.length));
+  const rest = name.slice('VITE_'.length);
+  return (
+    PLATFORM_VITE_NAME.test(name) &&
+    !SECRET_NAME_WORD.test(rest) &&
+    !PLATFORM_SECRET_WORD.test(rest)
+  );
 }
 
 /** The platform names present in `vars` that the guard skipped, for a note in the build log. */
@@ -36,7 +44,15 @@ export function scanEnvVars(vars: Readonly<Record<string, string | undefined>>):
   const out: Finding[] = [];
   for (const [name, value] of Object.entries(vars)) {
     if (!name.startsWith('VITE_')) continue;
-    if (isPlatformViteName(name)) continue;
+    if (isPlatformViteName(name)) {
+      // Skipped by name, but the value is still checked for a planted credential.
+      if (value !== undefined) {
+        for (const f of scanText(`PLATFORM_VALUE=${value}`, `env:${name}`)) {
+          out.push({ ...f, line: 0 });
+        }
+      }
+      continue;
+    }
     if (!VITE_ALLOWED_NAMES.has(name)) {
       out.push({
         file: `env:${name.replace(/[^A-Za-z0-9_]/g, '?')}`,
