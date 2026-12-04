@@ -1,6 +1,6 @@
 # Data World UI and UX redesign: Tasks (Draft 1)
 
-Status: DRAFT for owner review. No task has been started.
+Status: APPROVED by the owner (December 2026).
 
 Each batch ends with screenshots (desktop and 768 px, dark and light) for the owner, one review,
 and a push after CI is green. Behaviour, wording and security rules from the main spec do not
@@ -8,10 +8,10 @@ change.
 
 ## U0. Decisions (owner)
 
-- [ ] U0.1 **[USER]** Approve this spec (requirements, design, tasks).
-- [ ] U0.2 **[USER]** Provide the brand colour image or hex values (requirements, open item 1).
-- [ ] U0.3 **[USER]** Choose fonts (Inter + JetBrains Mono, or Geist + Geist Mono), the command
-  palette timing, and whether the Explorer canvas stays dark in the light theme.
+- [x] U0.1 **[USER]** Approve this spec (requirements, design, tasks).
+- [x] U0.2 **[USER]** Provide the brand colour image or hex values: Midnight `#122C4F`, Pearl Perfect `#FBF9E4`, Noir `#000000`, Ocean `#5B88B2`.
+- [x] U0.3 **[USER]** Choices: Geist + Geist Mono; command palette in this release; Explorer canvas
+  dark in both themes.
 
 ## U1. Foundations
 
@@ -65,7 +65,7 @@ change.
 
 ## U6. Finish
 
-- [ ] U6.1 Command palette, if the owner chose it for this release.
+- [ ] U6.1 Command palette (owner chose it for this release).
   - Req: UI-4 AC4.
 - [ ] U6.2 Full pass: axe in both themes, viewports in both themes, reduced-motion run, budgets,
   screenshots of every page.

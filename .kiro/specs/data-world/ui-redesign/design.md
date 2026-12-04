@@ -1,6 +1,6 @@
 # Data World UI and UX redesign: Design (Draft 1)
 
-Status: DRAFT for owner review. Requirements: `requirements.md` in this folder.
+Status: APPROVED by the owner (December 2026). Requirements: `requirements.md` in this folder.
 
 ## 1. Principles
 
@@ -20,40 +20,56 @@ Defined in `src/index.css` under Tailwind 4 `@theme`, with dark and light values
 
 ### 2.1 Colour roles
 
-Values marked **[brand]** come from the owner's colour-theme image (not yet received). Until then
-the current blue accent (`#1d4ed8` light, `#93c5fd` on dark) is used.
+Brand colours (owner image): **Midnight `#122C4F`**, **Pearl Perfect `#FBF9E4`**, **Noir
+`#000000`**, **Ocean `#5B88B2`**. Contrast was computed with the WCAG 2.2 formula:
 
-| Role                         | Dark theme          | Light theme         | Use                                  |
-| ---------------------------- | ------------------- | ------------------- | ------------------------------------ |
-| `bg` (page)                  | near-black neutral  | white               | page background                      |
-| `bg-subtle`                  | +1 step             | neutral 50          | sidebar, alternate rows              |
-| `panel`                      | +2 steps            | white               | cards and panels                     |
-| `panel-raised`               | +3 steps            | white + shadow      | popovers, dialogs, toasts            |
-| `border`                     | neutral, low alpha  | neutral 200         | dividers, panel edges                |
-| `border-strong`              | neutral, mid alpha  | neutral 300         | inputs, focusable edges (3:1)        |
-| `fg`                         | neutral 50          | neutral 900         | body text                            |
-| `fg-muted`                   | neutral 400         | neutral 600         | secondary text (4.5:1)               |
-| `fg-subtle`                  | neutral 500         | neutral 500         | large captions only (3:1)            |
-| `accent` **[brand]**         | brand primary, lit  | brand primary       | primary buttons, links, active nav   |
-| `accent-hover` **[brand]**   | +1 step             | -1 step             | hover                                |
-| `accent-soft` **[brand]**    | primary, low alpha  | primary 50          | selected rows, soft badges           |
-| `accent-fg` **[brand]**      | text on accent      | text on accent      | button labels (4.5:1)                |
-| `brand-2` **[brand]**        | secondary colour    | secondary colour    | gradients, illustrations, highlights |
-| `focus` **[brand]**          | accent, lit         | accent              | focus ring (3:1 against both bgs)    |
+| Pair                     | Ratio | Allowed use                                   |
+| ------------------------ | ----: | --------------------------------------------- |
+| Midnight on Pearl        | 13.19 | any text                                      |
+| Pearl on Noir            | 19.77 | any text                                      |
+| Pearl on Midnight        | 13.19 | any text                                      |
+| Ocean on Noir            |  5.61 | any text                                      |
+| Ocean on Midnight        |  3.74 | large text, borders, focus rings, icons only  |
+| Ocean on Pearl           |  3.52 | large text, borders, focus rings, icons only  |
+| Ocean Deep `#36608A` on Pearl     | 6.18 | links and accent text in light theme |
+| Ocean Light `#8DB1D6` on Midnight | 6.27 | links and accent text on dark panels |
+| Noir on Ocean            |  5.61 | label on an Ocean button                      |
+
+Ocean Deep and Ocean Light are the only derived accent shades. Neutral greys are tinted toward
+Midnight so they sit with the brand.
+
+| Role             | Dark theme               | Light theme                 | Use                                   |
+| ---------------- | ------------------------ | --------------------------- | ------------------------------------- |
+| `bg`             | Noir `#000000`           | Pearl `#FBF9E4`             | page background                       |
+| `bg-subtle`      | `#0A1628`                | `#F3F0D6`                   | sidebar, alternate rows               |
+| `panel`          | `#0D1F38`                | `#FFFEF5`                   | cards and panels                      |
+| `panel-raised`   | Midnight `#122C4F`       | `#FFFFFF` + shadow          | popovers, dialogs, toasts             |
+| `border`         | Pearl at 10% alpha       | Midnight at 12% alpha       | dividers, panel edges                 |
+| `border-strong`  | Ocean `#5B88B2`          | Ocean `#5B88B2`             | inputs, focusable edges (3:1)         |
+| `fg`             | Pearl `#FBF9E4`          | Midnight `#122C4F`          | body text                             |
+| `fg-muted`       | `#B8BFC9`                | `#4A5A70`                   | secondary text (4.5:1 or more)        |
+| `accent`         | Ocean `#5B88B2`          | Midnight `#122C4F`          | primary button background             |
+| `accent-fg`      | Noir `#000000`           | Pearl `#FBF9E4`             | primary button label                  |
+| `accent-hover`   | Ocean Light `#8DB1D6`    | `#1B3D68`                   | primary button hover                  |
+| `link`           | Ocean Light `#8DB1D6`    | Ocean Deep `#36608A`        | links, accent text, active nav label  |
+| `accent-soft`    | Ocean at 16% alpha       | Ocean at 14% alpha          | selected rows, soft badges            |
+| `brand-glow`     | Ocean / Midnight radial  | Ocean at low alpha on Pearl | hero glow, illustrations              |
+| `focus`          | Ocean Light `#8DB1D6`    | Ocean `#5B88B2`             | focus ring (3:1 against background)   |
 | `success` / `warning` / `danger` / `info` | tuned for dark | tuned for light | status chips (always with icon) |
-| `canvas` (Explorer)          | slate 950           | slate 950           | graph background (UI-1 AC4)          |
-| `node-type-1..8`             | palette             | palette             | entity type stripes (R-4.7 AC1)      |
-| `state-disrupted`            | red                 | red                 | disrupted ring (plus power-off icon) |
-| `state-affected`             | amber               | amber               | affected dashed ring (plus alert)    |
-| `state-alternative`          | blue or [brand]     | blue or [brand]     | alternative dot (plus git-branch)    |
+| `canvas`         | `#0A1628`                | `#0A1628` (dark in both)    | Explorer graph background (UI-1 AC4)  |
+| `node-type-1..8` | palette                  | palette                     | entity type stripes (R-4.7 AC1)       |
+| `state-disrupted`| red                      | red                         | disrupted ring (plus power-off icon)  |
+| `state-affected` | amber                    | amber                       | affected dashed ring (plus alert)     |
+| `state-alternative` | Ocean Light           | Ocean Light (dark canvas)   | alternative dot (plus git-branch)     |
 
-Neutrals use one cool grey ramp (slate or zinc, chosen with the brand colours so the greys do not
-clash). The contrast test (`src/app/theme.test.ts`, extended) checks every pair listed in the table
-for both themes.
+Every derived value above (`#0A1628`, `#0D1F38`, `#F3F0D6`, `#FFFEF5`, `#B8BFC9`, `#4A5A70`,
+`#1B3D68` and the status colours) is checked by the contrast test in U1.1 against the backgrounds
+it is used on; a failing pair is darkened or lightened, never accepted.
 
 ### 2.2 Type
 
-- Families (owner picks in review): **Inter + JetBrains Mono** or **Geist + Geist Mono**. Self-hosted
+- Families (owner decision): **Geist** for the interface and **Geist Mono** for hashes, ids, code
+  and numbers (SIL Open Font License). Self-hosted
   woff2 in `public/fonts/`, Latin subset, variable weight files, `font-display: swap`, preloaded
   for the interface face only.
 - Scale (rem): display 3.0 / 2.25, h1 1.875, h2 1.5, h3 1.25, body 0.9375, small 0.8125,
@@ -114,6 +130,7 @@ them without pulling protected code; a boundary rule keeps it that way).
 | `Toast`          | `role="status"` region, slide-in, pause on hover, no auto-dismiss for errors    |
 | `Table`          | sticky header, tabular numbers, row hover, empty row                            |
 | `EmptyState`, `Skeleton`, `Progress`, `Kbd`, `Divider` |                                           |
+| `CommandPalette` | Ctrl or Cmd + K; combobox and listbox; navigation, switch world, theme, Sync now, shortcuts |
 
 Existing components are migrated to these primitives view by view; behaviour, test ids and
 accessible names stay the same.
@@ -163,7 +180,7 @@ footer: privacy notice · GitHub · © Data World
 
 Copy above is illustrative; final copy is reviewed against the main-spec wording rules.
 
-- **Hero background:** a subtle radial glow in `brand-2` over `bg`, and a faint dot grid (Vercel
+- **Hero background:** a subtle radial glow (`brand-glow`, Ocean into Midnight) over `bg`, and a faint dot grid (Vercel
   style), both CSS only.
 - **Graph preview:** ~12 nodes and ~16 edges in an inline SVG component. A loop of 6 to 8 s: one
   node is marked disrupted (red ring, icon), the effect travels along edges (stroke-dashoffset), two
@@ -196,6 +213,9 @@ order unchanged.
 | Backup & Data | sections as panels: export, restore, cloud backups, stored files                            |
 | Account       | settings sections as panels: profile, password, sessions, wallet, data and storage, removal  |
 
+The Explorer canvas uses `canvas` in both themes (owner decision); its toolbar, legend and
+inspector panels follow the active theme.
+
 Explorer nodes keep their structure (stripe, icon, label, state badge) with new tokens; the
 "spread" animation on applying a scenario is a 400 ms staged ring fade along hop order, skipped
 above 300 visible nodes (performance) and under reduced motion.
@@ -211,7 +231,7 @@ above 300 visible nodes (performance) and under reduced motion.
 ## 10. Placeholder logo
 
 `src/app/ui/Logo.tsx` and `public/brand/logo.svg`: a geometric mark (three linked nodes in a
-rounded square, using `accent` and `brand-2`) plus the word mark "Data World" in the interface
+rounded square, in Midnight and Ocean) plus the word mark "Data World" in the interface
 font. Favicon and PWA icons are generated from the SVG by a script (`scripts/brand-icons.ts`) so
 the owner's logo replaces one file and reruns the script.
 

@@ -1,6 +1,6 @@
 # Data World UI and UX redesign: Requirements (Draft 1)
 
-Status: DRAFT for owner review. Nothing in this spec has been built.
+Status: APPROVED by the owner (December 2026). Location: `.kiro/specs/data-world/ui-redesign/`.
 
 ## Introduction
 
@@ -15,15 +15,16 @@ feels, not what it does.
   combined with the data-dense, panel-based clarity of [Grafana](https://grafana.com/).
 - Theme: a dark canvas plus a light theme.
 - Brand: a placeholder logo now; the owner supplies the real logo after the redesign. Brand colours
-  come from the owner's colour-theme image. **Pending: the image was not received with the
-  request; every colour value in `design.md` is a named slot until it arrives.**
+  come from the owner's colour-theme image: **Midnight `#122C4F`, Pearl Perfect `#FBF9E4`, Noir
+  `#000000`, Ocean `#5B88B2`** (design 2.1 maps them to roles with checked contrast).
 - Landing page: hero with a product preview, "How it works" (import, explore, simulate, report,
   anchor), key features, the provenance and trust explanation, and a sign-up call to action. Sleek
   and uncluttered.
 - Motion: subtle micro-interactions everywhere (hover, focus, press, view transitions) and richer
   motion where it helps (animated graph preview, scroll-revealed landing sections).
 
-**Relationship to the main spec.** `.kiro/specs/data-world/` stays the authority for behaviour,
+**Relationship to the main spec.** The main spec in `.kiro/specs/data-world/` (its
+`requirements.md`, `design.md` and `tasks.md`) stays the authority for behaviour,
 security, wording rules and data. Where this spec and the main spec disagree, the main spec wins,
 except for purely visual matters (colour, type, spacing, layout, motion), where this spec wins.
 Requirement ids here are prefixed `UI-` so they never clash with `R-` ids.
@@ -51,10 +52,10 @@ Requirement ids here are prefixed `UI-` so they never clash with `R-` ids.
 - AC3: A theme control offers Dark, Light and System. The choice is stored on the device only (not
   in the account), applies before first paint with no flash of the wrong theme, and works within the
   existing CSP (no inline script: the initial theme is set by the entry script before React mounts).
-- AC4: The Explorer graph canvas is dark in both themes unless the owner decides otherwise
-  (design 3.4 of the main spec: "dark neutral canvas").
-- AC5: Brand colours from the owner's image fill the accent and brand slots. Until the image
-  arrives, the existing blue accent stays.
+- AC4: The Explorer graph canvas is dark in both themes (owner decision).
+- AC5: The four brand colours (Midnight, Pearl Perfect, Noir, Ocean) and the shades derived from
+  them in design 2.1 are the only accent and brand colours. Status colours (success, warning,
+  danger) are tuned to sit with them.
 
 ### UI-2 Typography
 
@@ -88,8 +89,10 @@ Requirement ids here are prefixed `UI-` so they never clash with `R-` ids.
   and the account menu. Banners and notices sit below it and never cover content.
 - AC3: At 768 px to 1023 px the sidebar collapses to icons; the layout never scrolls horizontally
   (the existing viewport tests keep running).
-- AC4: A command palette (Ctrl or Cmd + K) lists navigation targets and the existing keyboard
-  shortcuts. Optional for the first release; the owner decides in review.
+- AC4: A command palette (Ctrl or Cmd + K) lists navigation targets, common actions (switch world,
+  switch theme, Sync now) and the existing keyboard shortcuts. It is in the first release (owner
+  decision). It is keyboard-first, uses the combobox and listbox pattern, and never runs an action
+  that needs a confirmation without showing that confirmation.
 
 ### UI-5 Landing page
 
@@ -178,11 +181,10 @@ Requirement ids here are prefixed `UI-` so they never clash with `R-` ids.
 - Marketing pages beyond the landing page (pricing, blog, docs site).
 - Mobile layouts below 768 px (main spec R-1.6).
 
-## Open items for the owner
+## Owner decisions (December 2026)
 
-1. **Brand colour image:** not received. Re-attach it or send hex values.
-2. **Command palette (UI-4 AC4):** in the first release or later.
-3. **Explorer canvas in light theme (UI-1 AC4):** keep it dark in both themes (recommended) or
-   follow the theme.
-4. **Fonts:** Inter (interface) and JetBrains Mono (code), or Geist and Geist Mono (closer to
-   Vercel). Both are open-licensed and can be self-hosted.
+1. Brand colours: Midnight `#122C4F`, Pearl Perfect `#FBF9E4`, Noir `#000000`, Ocean `#5B88B2`.
+2. Fonts: Geist (interface) and Geist Mono (hashes, ids, code, numbers), self-hosted.
+3. Command palette: in the first release.
+4. Explorer canvas: dark in both themes.
+5. Spec approved; it lives under `.kiro/specs/data-world/ui-redesign/`.
