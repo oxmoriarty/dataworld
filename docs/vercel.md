@@ -37,6 +37,15 @@ No other variable is needed. Never add the Supabase secret key, a service-role k
 password, SMTP credentials or a wallet key to Vercel (R-13.5, R-19.7). No database credential is
 stored in Vercel or CI.
 
+**Turn off Vercel's system variables.** Under **Settings → Environment Variables**, untick
+**Enable access to System Environment Variables**. When it is on, Vercel adds variables such as
+`VITE_VERCEL_GIT_COMMIT_MESSAGE` and `VITE_VERCEL_GIT_COMMIT_AUTHOR_LOGIN` to a Vite build, and the
+env guard (`npm run check:supabase-env`) stops the build because they are not on the approved list.
+Data World uses none of them. The app also reads each approved name on its own
+(`src/adapters/cloud/supabaseEnv.ts`, `src/adapters/chain/env.ts`), and
+`scripts/public-env.repo.test.ts` fails on any read of the whole `import.meta.env` object, so such
+variables could not reach the public scripts even if the guard were bypassed.
+
 ## Single-page-app rewrite
 
 The app routes by path (`/login`, `/app/verify`, ...), so a direct visit or a reload must return
