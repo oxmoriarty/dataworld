@@ -21,6 +21,7 @@ export type RuleId =
   | 'core-dom-global'
   | 'core-network-global'
   | 'public-imports-protected'
+  | 'ui-imports-app-code'
   | 'verifier-imports-cloud'
   | 'wallet-auth-independence'
   | 'testing-reachable-from-entry'
@@ -45,6 +46,10 @@ export interface BoundaryConfig {
   forbiddenCorePackagePrefixes: string[];
   publicDir: string;
   protectedDir: string;
+  /** Presentational primitives (ui-redesign UI-3). They know no stores, services or adapters. */
+  uiDir: string;
+  /** Directories (repo-relative prefixes) that `uiDir` must not reach, directly or transitively. */
+  uiForbiddenDirs: string[];
   /** Files or directories (repo-relative prefixes) that make up the standalone verifier. */
   verifierPaths: string[];
   cloudDir: string;
@@ -71,6 +76,16 @@ export const DEFAULT_CONFIG: BoundaryConfig = {
   forbiddenCorePackagePrefixes: ['@supabase/'],
   publicDir: 'src/app/public',
   protectedDir: 'src/app/protected',
+  uiDir: 'src/app/ui',
+  uiForbiddenDirs: [
+    'src/state',
+    'src/services',
+    'src/adapters',
+    'src/app/protected',
+    'src/app/auth',
+    'src/app/shell',
+    'src/testing',
+  ],
   verifierPaths: [
     'src/app/protected/Verify.tsx',
     'src/app/protected/verify/',
@@ -242,6 +257,31 @@ export function checkBoundaries(
         message:
           `${rel(file)}:${String(ref.line)} imports ${target}. ` +
           `Boundary violated: ${cfg.publicDir} must not import ${cfg.protectedDir}. ` +
+          `Import chain: ${chainText([...chain, ref.resolved])}.`,
+      });
+    }
+  }
+
+  // 3b. The UI primitives are presentational: they reach no store, service, adapter or app area, so
+  //     any chunk can import them without pulling protected or stateful code with it.
+  const uiFiles = graph.filesUnder(cfg.uiDir);
+  const uiReach = graph.reachable(uiFiles, allFollow);
+  for (const [file, chain] of uiReach) {
+    for (const ref of graph.info(file).refs) {
+      if (ref.unresolved) reportUnresolved(file, chain, ref);
+      if (!ref.resolved) continue;
+      const target = rel(ref.resolved);
+      const hit = cfg.uiForbiddenDirs.find((d) => under(target, d + '/'));
+      if (!hit) continue;
+      add({
+        rule: 'ui-imports-app-code',
+        file: rel(file),
+        line: ref.line,
+        dependency: target,
+        chain: [...chain.map(rel), target],
+        message:
+          `${rel(file)}:${String(ref.line)} imports ${target}. ` +
+          `Boundary violated: ${cfg.uiDir} must not import ${hit} (stores, services, adapters and app areas). ` +
           `Import chain: ${chainText([...chain, ref.resolved])}.`,
       });
     }

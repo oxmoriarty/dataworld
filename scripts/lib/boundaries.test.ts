@@ -1,3 +1,4 @@
+import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 function fail(): never {
@@ -462,5 +463,51 @@ describe('IndexedDB is reachable only through the guarded opener', () => {
     const v = checkBoundaries(root);
     expect(rules(v)).toEqual(['indexeddb-direct-use']);
     expect(v[0]?.file).toBe('src/state/repo.ts');
+  });
+});
+
+describe('src/app/ui is presentational', () => {
+  it('accepts imports of react, icons and other ui files', () => {
+    const root = makeFixture(
+      baseline({
+        'src/app/ui/Button.tsx': "import { Icon } from './Icon';\nexport const B = Icon;\n",
+        'src/app/ui/Icon.tsx': 'export const Icon = 1;\n',
+        'src/app/public/Landing.tsx': "import { B } from '../ui/Button';\nexport const L = B;\n",
+      }),
+    );
+    expect(checkBoundaries(root)).toEqual([]);
+  });
+
+  it.each([
+    ['a store', 'src/state/session.ts'],
+    ['a service', 'src/services/auth.ts'],
+    ['an adapter', 'src/adapters/log/logger.ts'],
+    ['protected code', 'src/app/protected/Thing.tsx'],
+    ['auth code', 'src/app/auth/Context.tsx'],
+  ])('flags a direct import of %s', (_name, target) => {
+    const root = makeFixture(
+      baseline({
+        [target]: 'export const x = 1;\n',
+        'src/app/ui/Bad.tsx': `import { x } from '${path
+          .relative('src/app/ui', target)
+          .replace(/\.tsx?$/, '')
+          .split(path.sep)
+          .join('/')}';\nexport const B = x;\n`,
+      }),
+    );
+    expect(rules(checkBoundaries(root))).toContain('ui-imports-app-code');
+  });
+
+  it('flags a transitive import through a helper', () => {
+    const root = makeFixture(
+      baseline({
+        'src/state/session.ts': 'export const s = 1;\n',
+        'src/app/helper.ts': "import { s } from '../state/session';\nexport const h = s;\n",
+        'src/app/ui/Bad.tsx': "import { h } from '../helper';\nexport const B = h;\n",
+      }),
+    );
+    const v = checkBoundaries(root).filter((x) => x.rule === 'ui-imports-app-code');
+    expect(v).toHaveLength(1);
+    expect(v[0]?.file).toBe('src/app/helper.ts');
   });
 });

@@ -55,3 +55,23 @@ Spec: `.kiro/specs/data-world/ui-redesign/` (requirements UI-1, UI-2, UI-9; desi
   are ready for one but not referenced yet. `scripts/brand.repo.test.ts` checks that the files exist
   with the right sizes and that the favicon matches the logo.
 - The logo file is in the service worker precache (about 0.8 kB) so the pages show it offline.
+
+## Primitives and rules (UI-3, UI-1 AC1)
+
+- `src/app/ui/` holds the shared components: Button, IconButton, Field with Input, Textarea and
+  Select, Checkbox, Radio, Switch, Card, Panel, Tabs, Badge, StatusChip, Tooltip, Popover, Menu,
+  Dialog, Drawer, Toast (`ToastProvider`, `useToast`), Table, EmptyState, Skeleton, Progress, Kbd,
+  Divider, and the Logo. The command palette arrives in U6.1. Import them from `src/app/ui`.
+- A button with `disabledReason` is disabled and shows the reason as visible text linked by
+  `aria-describedby` (R-16.4). A tooltip is only ever a hint.
+- Dialog and Drawer use the native `<dialog>` (focus trap, Escape, focus return). They animate on
+  the way in; closing is immediate. Popover and Menu are state-driven with focus management rather
+  than the native `popover` attribute, which keeps one behaviour in every browser and in tests.
+- **Boundary rule** `ui-imports-app-code` (`scripts/lib/boundaries.ts`): `src/app/ui` may not reach
+  `src/state`, `src/services`, `src/adapters`, `src/app/protected`, `src/app/auth`, `src/app/shell` or
+  `src/testing`, directly or through another file.
+- **Colour rule** (`scripts/ui-colours.repo.test.ts`): no hex, rgb, hsl or oklch value, colour name or
+  Tailwind palette class in `src/app/ui/` and `src/app/public/` (test files excluded). Scope: only
+  those two folders. The shell and the protected views still hold raw colours (the Explorer node
+  tints and edge strokes), so they are outside the rule until they are migrated in U3 and U4; add a
+  folder to `SCOPE` in that test when its migration is done.

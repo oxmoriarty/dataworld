@@ -294,3 +294,31 @@ html[data-theme='light'] {
 [data-scenario-active='true'] .react-flow__pane.dragging .react-flow__viewport {
   will-change: transform;
 }
+
+/* Entering motion for menus, popovers, dialogs, drawers and toasts (UI-8 AC1). */
+@keyframes dw-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes dw-enter-side {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.dw-enter {
+  animation: dw-enter var(--duration-slow) var(--ease-out) both;
+}
+.dw-enter-side {
+  animation-name: dw-enter-side;
+}
