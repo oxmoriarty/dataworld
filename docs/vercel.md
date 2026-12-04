@@ -47,10 +47,11 @@ Data World uses none of them. The app also reads each approved name on its own
 variables could not reach the public scripts even if the guard were bypassed.
 
 Vercel still adds `VITE_VERCEL_OBSERVABILITY_CLIENT_CONFIG` with that setting off. For that reason
-the guard skips `VITE_VERCEL_*` names that Vercel sets in the build environment (it prints which
-ones), unless a name looks like a secret (for example one containing `TOKEN` or `SECRET`). It never
-skips them in `.env*` files, and `npm run scan:dist` still fails if any unapproved `VITE_` name
-appears in the built files.
+the guard skips any `VITE_VERCEL_*` name in the build environment, whoever set it, and prints which
+ones. It does not skip a name that looks like a secret (a heuristic word list: `TOKEN`, `SECRET`,
+`KEY`, `AUTH`, `CREDENTIAL` and others), it still scans the value of every skipped variable for a
+planted credential, and it never skips names in `.env*` files. `npm run scan:dist` still fails if
+any unapproved `VITE_` name appears in the built files.
 
 ## Single-page-app rewrite
 
