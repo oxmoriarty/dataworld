@@ -1,0 +1,188 @@
+# Data World UI and UX redesign: Requirements (Draft 1)
+
+Status: DRAFT for owner review. Nothing in this spec has been built.
+
+## Introduction
+
+Data World works, but its interface is plain: default-looking forms, little visual hierarchy, no
+landing page (the public `/` route still shows the P1.2 placeholder), and almost no motion. This spec
+adds a visual and interaction layer on top of the existing app. It changes how the app looks and
+feels, not what it does.
+
+**Direction (owner, December 2026).**
+
+- Feel: calm and professional like [Linear](https://linear.app/) and [Vercel](https://vercel.com/),
+  combined with the data-dense, panel-based clarity of [Grafana](https://grafana.com/).
+- Theme: a dark canvas plus a light theme.
+- Brand: a placeholder logo now; the owner supplies the real logo after the redesign. Brand colours
+  come from the owner's colour-theme image. **Pending: the image was not received with the
+  request; every colour value in `design.md` is a named slot until it arrives.**
+- Landing page: hero with a product preview, "How it works" (import, explore, simulate, report,
+  anchor), key features, the provenance and trust explanation, and a sign-up call to action. Sleek
+  and uncluttered.
+- Motion: subtle micro-interactions everywhere (hover, focus, press, view transitions) and richer
+  motion where it helps (animated graph preview, scroll-revealed landing sections).
+
+**Relationship to the main spec.** `.kiro/specs/data-world/` stays the authority for behaviour,
+security, wording rules and data. Where this spec and the main spec disagree, the main spec wins,
+except for purely visual matters (colour, type, spacing, layout, motion), where this spec wins.
+Requirement ids here are prefixed `UI-` so they never clash with `R-` ids.
+
+## Glossary
+
+- **Token:** a named design value (colour, size, radius, shadow, duration) defined once in CSS and
+  used by every component.
+- **Primitive:** a shared component (button, input, card, dialog...) built from tokens.
+- **Reduced motion:** the operating-system setting `prefers-reduced-motion: reduce`.
+- **Theme:** dark or light. "System" follows the operating-system setting.
+
+## Requirements
+
+### UI-1 Design tokens and themes
+
+**User story:** As a user, I want a consistent, polished look in both dark and light themes.
+
+- AC1: All colours, type sizes, spacing, radii, shadows, borders and motion durations come from
+  tokens. Components contain no raw colour values (a repository test enforces it, as
+  `src/app/theme.test.ts` does today).
+- AC2: Two complete themes, dark and light, with the same token names. Every text and background
+  pair used in either theme meets WCAG 2.2 AA contrast (4.5:1 for body text, 3:1 for large text and
+  for UI component boundaries and focus indicators), asserted by a test over the token table.
+- AC3: A theme control offers Dark, Light and System. The choice is stored on the device only (not
+  in the account), applies before first paint with no flash of the wrong theme, and works within the
+  existing CSP (no inline script: the initial theme is set by the entry script before React mounts).
+- AC4: The Explorer graph canvas is dark in both themes unless the owner decides otherwise
+  (design 3.4 of the main spec: "dark neutral canvas").
+- AC5: Brand colours from the owner's image fill the accent and brand slots. Until the image
+  arrives, the existing blue accent stays.
+
+### UI-2 Typography
+
+- AC1: One sans-serif family for the interface and one monospace family for hashes, ids, code and
+  numbers in tables, both self-hosted in the build (the CSP forbids external font hosts).
+- AC2: Fonts load with `font-display: swap`, add at most 150 kB (woff2) to the precache, and fall
+  back to system fonts with similar metrics so layout does not jump.
+- AC3: A fixed type scale (display, heading levels, body, small, caption) is used everywhere.
+  Numbers in tables and metrics use tabular figures.
+
+### UI-3 Component primitives
+
+- AC1: A shared set replaces ad hoc styling: button (primary, secondary, ghost, danger; sizes;
+  loading state), icon button, input, textarea, select, checkbox, radio, switch, form field with
+  label, hint and error, card and panel, tabs, badge and status chip, tooltip, popover, dialog,
+  drawer, toast, table, empty state, skeleton loader, progress, kbd (keyboard shortcut) and divider.
+- AC2: Every primitive has visible hover, focus-visible, active and disabled states, and keeps the
+  existing accessibility behaviour (accessible names, `aria-describedby` for reasons and errors,
+  focus management in dialogs).
+- AC3: Disabled-with-reason (R-16.4) stays visible text, not a tooltip only.
+- AC4: No new UI framework or component library is added. Primitives are written in the repository
+  with Tailwind and the existing `lucide-react` icons. A headless library may be proposed only with
+  a size and accessibility comparison.
+
+### UI-4 App shell and navigation
+
+- AC1: A collapsible sidebar holds the protected navigation (Dashboard, Explorer, Import, Scenario
+  Lab, Reports, Provenance, Verify, Backup & Data, Account) with icons and the active item marked by
+  more than colour.
+- AC2: A slim top bar holds the world switcher, the sync chip, the wallet chip, the theme control
+  and the account menu. Banners and notices sit below it and never cover content.
+- AC3: At 768 px to 1023 px the sidebar collapses to icons; the layout never scrolls horizontally
+  (the existing viewport tests keep running).
+- AC4: A command palette (Ctrl or Cmd + K) lists navigation targets and the existing keyboard
+  shortcuts. Optional for the first release; the owner decides in review.
+
+### UI-5 Landing page
+
+**User story:** As a visitor, I want to understand quickly what Data World does and how to start.
+
+- AC1: Sections, in order: hero, How it works, Key features, Provenance and trust, call to action,
+  footer. Nothing else.
+- AC2: Hero: product name and placeholder logo, a one-line value statement, one supporting
+  sentence, primary action "Create account", secondary action "Log in", and a product preview.
+- AC3: The product preview is an animated, synthetic supply-network graph (a disruption spreading
+  through a few nodes), drawn with SVG and CSS, using no application data and no network request. It
+  is decorative (`aria-hidden`) with a text equivalent, and static under reduced motion.
+- AC4: How it works shows five steps: Import, Explore, Simulate, Report, Anchor, each with an icon,
+  a short title and one sentence.
+- AC5: Key features: at most six, each a short title and one sentence.
+- AC6: Provenance and trust explains, in plain words and without overclaiming (main-spec wording
+  rules R-8.7, R-10.2): what a record is, that its hash is anchored on Base Sepolia, that anyone with
+  a bundle can check it, and that a check proves the record was not changed, not that the event
+  happened. It links to the privacy notice.
+- AC7: The call to action repeats "Create account" and "Log in".
+- AC8: The page stays public, contains no application data, and imports nothing from the protected
+  area (existing boundary rule). It must not slow the protected app: landing-only code and assets
+  load only on the landing route.
+- AC9: The copy says Data World is a demonstration with synthetic sample data and uses a test
+  network (main spec R-1.3, R-19.7). No customer logos, testimonials, pricing or claims that cannot
+  be checked.
+
+### UI-6 Authentication pages
+
+- AC1: Register, verify email, log in, forgot password and reset password share one centred card
+  layout with the logo, consistent spacing and the primitives from UI-3.
+- AC2: Behaviour, wording and error handling stay exactly as today (main spec R-13). Only the
+  presentation changes.
+
+### UI-7 Protected views
+
+- AC1: Dashboard: panel grid in the Grafana spirit (world summary, scenario and report counts,
+  provenance summary, sync state), with empty states that point to the next action.
+- AC2: Import: a clear stepper (choose mode, files, mapping, preview, confirm) with the existing
+  issue table restyled.
+- AC3: Explorer: restyled toolbar, legend, filters and inspector as panels around the canvas; nodes
+  and edges keep the main-spec state rules (icon plus text, never colour alone) with the new tokens.
+  The graph performance budget is not made worse (docs/explorer-performance.md).
+- AC4: Scenario Lab, Reports, Provenance, Verify, Backup & Data and Account use cards, tables and
+  status chips from UI-3 consistently.
+- AC5: Every view has designed empty, loading (skeleton) and error states.
+
+### UI-8 Motion and micro-interactions
+
+- AC1: Subtle motion on interactive elements: hover and press feedback, focus ring transitions,
+  menu and dialog enter and exit, toast slide-in, tab indicator movement, view cross-fade on
+  navigation. Durations 100 ms to 300 ms with shared easing tokens.
+- AC2: Richer motion where it helps: the landing graph preview, scroll-revealed landing sections, a
+  short "spread" animation when a scenario is applied in Explorer, and number count-up on dashboard
+  metrics.
+- AC3: Under reduced motion, all non-essential motion is removed (no movement, at most an opacity
+  change) and the landing preview shows a still frame.
+- AC4: Motion never delays an action, never blocks input, and never hides a status change. Content
+  is visible without JavaScript-driven animation completing.
+- AC5: Motion uses CSS transitions and keyframes, the Web Animations API, or a small library loaded
+  lazily on the routes that need it. Any library is named in design with its size.
+
+### UI-9 Brand placeholder
+
+- AC1: A simple placeholder logo (word mark plus a geometric mark) in one SVG file and one React
+  component, used in the top bar, auth pages, landing page, favicon and PWA icons.
+- AC2: Replacing the placeholder with the owner's logo is a one-file change for the mark and a
+  documented regeneration step for the icons.
+
+### UI-10 Quality gates
+
+- AC1: All existing tests keep passing (unit, Playwright, accessibility, wording, chunk, CSP and
+  asset-scan checks). Tests are updated only where they assert on presentation, never to weaken a
+  behaviour or wording check.
+- AC2: axe finds no serious or critical violations on every page in both themes.
+- AC3: Every page is checked at 768 px and 1280 px in both themes (extends `e2e/viewports.spec.ts`).
+- AC4: The entry bundle grows by no more than 30 kB gzip, the precache by no more than 250 kB
+  (fonts included); `check:chunks` budgets are not raised without owner approval.
+- AC5: Each batch is reviewed with screenshots (desktop and 768 px, dark and light) before the next
+  batch starts.
+
+## Out of scope
+
+- Changes to behaviour, data, sync, security rules or wording rules.
+- The final logo and brand guidelines (owner supplies them later).
+- Marketing pages beyond the landing page (pricing, blog, docs site).
+- Mobile layouts below 768 px (main spec R-1.6).
+
+## Open items for the owner
+
+1. **Brand colour image:** not received. Re-attach it or send hex values.
+2. **Command palette (UI-4 AC4):** in the first release or later.
+3. **Explorer canvas in light theme (UI-1 AC4):** keep it dark in both themes (recommended) or
+   follow the theme.
+4. **Fonts:** Inter (interface) and JetBrains Mono (code), or Geist and Geist Mono (closer to
+   Vercel). Both are open-licensed and can be self-hosted.
